@@ -64,31 +64,31 @@
            aria-label="榕树意象：主干与垂入地面的气生根">
         <g fill="none" stroke-linecap="round">
           <path d="M40 96 C 70 40, 140 16, 190 20 C 250 25, 306 58, 320 108"
-                stroke="#52525b" stroke-width="5" opacity="0.55"/>
+                stroke="var(--root)" stroke-width="5" opacity="0.55"/>
           <path d="M60 120 C 92 66, 150 44, 196 48 C 252 53, 296 84, 308 122"
-                stroke="#52525b" stroke-width="3.5" opacity="0.35"/>
+                stroke="var(--root)" stroke-width="3.5" opacity="0.35"/>
           <path d="M180 26 C 176 66, 168 108, 158 150 C 150 186, 146 218, 146 252"
-                stroke="#18181b" stroke-width="9"/>
+                stroke="var(--ink)" stroke-width="9"/>
           <path d="M182 30 C 186 72, 194 112, 204 152 C 212 186, 216 220, 216 252"
-                stroke="#18181b" stroke-width="7"/>
-          <path d="M178 60 C 140 48, 108 40, 76 44" stroke="#18181b" stroke-width="4.5"/>
-          <path d="M182 64 C 220 50, 258 48, 292 60" stroke="#18181b" stroke-width="4.5"/>
-          <path d="M120 128 C 114 168, 110 210, 110 252" stroke="#a1a1aa" stroke-width="4.5"/>
-          <path d="M244 140 C 250 180, 254 216, 254 252" stroke="#a1a1aa" stroke-width="4.5"/>
-          <path d="M84 176 C 80 204, 78 228, 78 252" stroke="#a1a1aa" stroke-width="3.5" opacity="0.8"/>
-          <path d="M282 184 C 286 210, 288 232, 288 252" stroke="#a1a1aa" stroke-width="3.5" opacity="0.8"/>
+                stroke="var(--ink)" stroke-width="7"/>
+          <path d="M178 60 C 140 48, 108 40, 76 44" stroke="var(--ink)" stroke-width="4.5"/>
+          <path d="M182 64 C 220 50, 258 48, 292 60" stroke="var(--ink)" stroke-width="4.5"/>
+          <path d="M120 128 C 114 168, 110 210, 110 252" stroke="var(--root)" stroke-width="4.5"/>
+          <path d="M244 140 C 250 180, 254 216, 254 252" stroke="var(--root)" stroke-width="4.5"/>
+          <path d="M84 176 C 80 204, 78 228, 78 252" stroke="var(--root)" stroke-width="3.5" opacity="0.8"/>
+          <path d="M282 184 C 286 210, 288 232, 288 252" stroke="var(--root)" stroke-width="3.5" opacity="0.8"/>
         </g>
-        <line x1="24" y1="252" x2="336" y2="252" stroke="#18181b" stroke-width="5" stroke-linecap="round"/>
-        <g fill="#52525b">
+        <line x1="24" y1="252" x2="336" y2="252" stroke="var(--ink)" stroke-width="5" stroke-linecap="round"/>
+        <g fill="var(--fig-accent)">
           <circle cx="78" cy="266" r="3.5"/><circle cx="110" cy="266" r="3.5"/>
           <circle cx="146" cy="266" r="3.5"/><circle cx="180" cy="266" r="3.5"/>
           <circle cx="216" cy="266" r="3.5"/><circle cx="254" cy="266" r="3.5"/>
           <circle cx="288" cy="266" r="3.5"/>
         </g>
-        <g font-family="ui-monospace, Consolas, monospace" font-size="11" fill="#71717a">
+        <g font-family="ui-monospace, Consolas, monospace" font-size="11" fill="var(--ink-soft)">
           <text x="146" y="290">根时间线</text>
         </g>
-        <g font-family="ui-monospace, Consolas, monospace" font-size="11" fill="#a1a1aa">
+        <g font-family="ui-monospace, Consolas, monospace" font-size="11" fill="var(--root)">
           <text x="24" y="290">目录时间线</text>
         </g>
       </svg>
@@ -245,7 +245,123 @@ git push banyan main   <span class="c"># 首推自动建仓</span></code></pre>
       <p class="lede">每个目录拥有自己的提交历史，根仓库在读取时由这些时间线织出——一次 push 只 CAS 一条时间线，跨目录零锁。pack 是不可变内容寻址分片，散布于存储节点；refs 服务是唯一串行点。</p>
     </div>
     <figure class="arch">
-      <img src="../assets/architecture-simple.zh.svg" alt="banyan 简化架构：浏览器经无状态 web 层接入；git、GitLab 与薄 CLI 客户端直达无状态网关；refs 服务为唯一串行点，旁边是散布 pack 存储；目录时间线读时织入根视图" loading="lazy">
+      <svg xmlns="http://www.w3.org/2000/svg" width="1160" height="920" viewBox="0 0 1160 920" font-family="'Microsoft YaHei','Noto Sans CJK SC','PingFang SC',sans-serif" role="img" aria-label="banyan 简化架构：浏览器经无状态 web 层接入；git、GitLab 与薄 CLI 客户端直达无状态网关；refs 服务为唯一串行点，旁边是散布 pack 存储；目录时间线读时织入根视图">
+        <defs>
+          <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="var(--ink)"/>
+          </marker>
+        </defs>
+      
+        <rect width="1160" height="920" fill="var(--card)"/>
+        <text x="48" y="48" font-size="23" font-weight="700" fill="var(--ink)">banyan — git 兼容的代码存储服务端</text>
+        <text x="48" y="72" font-size="13.5" fill="var(--fig-accent)">目录锚定时间线 · web / gateway / 存储 三层 · 分片 pack CAS + 中心元数据 · 根视图读时织入</text>
+      
+        <!-- 客户端 -->
+        <rect x="40" y="94" width="1080" height="98" rx="10" fill="var(--bg-soft)"/>
+        <text x="54" y="112" font-size="11" font-weight="700" letter-spacing="1" fill="var(--fig-accent)">客户端 —— 不要求任何人离开 git</text>
+        <g>
+          <rect x="56" y="124" width="252" height="54" rx="8" fill="var(--card)" stroke="var(--line)" stroke-width="1.5"/>
+          <text x="72" y="147" font-size="14" font-weight="600" fill="var(--ink)">git CLI · IDE · CI · Agent</text>
+          <text x="72" y="167" font-size="11.5" fill="var(--root)">纯 git —— clone、fetch、push</text>
+          <rect x="330" y="124" width="252" height="54" rx="8" fill="var(--card)" stroke="var(--line)" stroke-width="1.5"/>
+          <text x="346" y="147" font-size="14" font-weight="600" fill="var(--ink)">GitLab / Gitea</text>
+          <text x="346" y="167" font-size="11.5" fill="var(--root)">banyan 作为它们的存储节点</text>
+          <rect x="604" y="124" width="252" height="54" rx="8" fill="var(--card)" stroke="var(--line)" stroke-width="1.5"/>
+          <text x="620" y="147" font-size="14" font-weight="600" fill="var(--ink)">banyan CLI</text>
+          <text x="620" y="167" font-size="11.5" fill="var(--root)">薄工作区 · 最小下载</text>
+          <rect x="878" y="124" width="252" height="54" rx="8" fill="var(--card)" stroke="var(--line)" stroke-width="1.5"/>
+          <text x="894" y="147" font-size="14" font-weight="600" fill="var(--ink)">Web 浏览器</text>
+          <text x="894" y="167" font-size="11.5" fill="var(--root)">banyan 控制台 SPA</text>
+        </g>
+      
+        <line x1="182" y1="192" x2="182" y2="366" stroke="var(--ink)" stroke-width="2" marker-end="url(#ar)"/>
+        <text x="194" y="280" font-size="11.5" fill="var(--ink)">Smart HTTP v1/v2 · SSH</text>
+        <line x1="456" y1="192" x2="456" y2="366" stroke="var(--ink)" stroke-width="2" marker-end="url(#ar)"/>
+        <text x="468" y="280" font-size="11.5" fill="var(--ink)">Gitaly gRPC —— 163 个 RPC</text>
+        <line x1="730" y1="192" x2="730" y2="366" stroke="var(--ink)" stroke-width="2" marker-end="url(#ar)"/>
+        <text x="742" y="280" font-size="11.5" fill="var(--ink)">JSON /api/v1</text>
+        <line x1="1004" y1="192" x2="1004" y2="230" stroke="var(--ink)" stroke-width="2" marker-end="url(#ar)"/>
+        <text x="1016" y="216" font-size="11.5" fill="var(--ink)">HTTPS · Cookie</text>
+      
+        <!-- Web 层 -->
+        <rect x="830" y="230" width="290" height="106" rx="10" fill="var(--bg-soft)"/>
+        <text x="844" y="250" font-size="11" font-weight="700" letter-spacing="1" fill="var(--fig-accent)">BANYAND WEB ×N —— 控制面层</text>
+        <rect x="846" y="260" width="258" height="64" rx="8" fill="var(--card)" stroke="var(--ink-soft)" stroke-width="1.5"/>
+        <text x="862" y="280" font-size="12" fill="var(--ink-soft)">登录：本地 · GitHub · GitLab</text>
+        <text x="862" y="298" font-size="12" fill="var(--ink-soft)">仓库导入 · 能力档位</text>
+        <text x="862" y="316" font-size="12" fill="var(--ink-soft)">会话库：sqlite · MySQL · PG</text>
+      
+        <line x1="975" y1="336" x2="975" y2="366" stroke="var(--ink)" stroke-width="2" marker-end="url(#ar)"/>
+        <text x="961" y="356" font-size="11.5" fill="var(--ink)" text-anchor="end">注入会话凭证</text>
+      
+        <!-- 网关 -->
+        <rect x="40" y="366" width="1080" height="86" rx="10" fill="var(--bg-soft)"/>
+        <text x="54" y="384" font-size="11" font-weight="700" letter-spacing="1" fill="var(--fig-accent)">无状态网关 ×N —— 自由横向扩缩</text>
+        <rect x="60" y="394" width="1040" height="46" rx="8" fill="var(--card)" stroke="var(--ink-soft)" stroke-width="1.5"/>
+        <text x="76" y="413" font-size="13.5" font-weight="600" fill="var(--ink)">只做协议端点 —— 任意负载均衡后面随加随删</text>
+        <text x="76" y="432" font-size="11.5" fill="var(--root)">每个缝隙都有授权：仓库 / 目录 / 分支三粒度</text>
+      
+        <line x1="310" y1="452" x2="310" y2="488" stroke="var(--ink)" stroke-width="2" marker-end="url(#ar)"/>
+        <text x="322" y="476" font-size="11.5" fill="var(--ink)">ref RPC —— 小事务串行</text>
+        <line x1="850" y1="452" x2="850" y2="488" stroke="var(--ink)" stroke-width="2" marker-end="url(#ar)"/>
+        <text x="862" y="476" font-size="11.5" fill="var(--ink)">pack RPC —— 大流量，任一持有者服务</text>
+      
+        <!-- refs 服务 -->
+        <rect x="40" y="488" width="524" height="246" rx="10" fill="var(--bg-soft)"/>
+        <text x="54" y="506" font-size="11" font-weight="700" letter-spacing="1" fill="var(--fig-accent)">REFS 服务 —— 中心元数据</text>
+        <rect x="58" y="516" width="488" height="202" rx="8" fill="var(--card)" stroke="var(--ink-soft)" stroke-width="1.5"/>
+        <text x="76" y="542" font-size="15" font-weight="700" fill="var(--ink)">唯一串行点</text>
+        <text x="76" y="566" font-size="12.5" fill="var(--ink-soft)">时间线 head CAS —— 一次 push 只锁一个目录时间线</text>
+        <text x="76" y="588" font-size="12.5" fill="var(--ink-soft)">对象索引：oid → pack 分片 + 持有节点</text>
+        <text x="76" y="610" font-size="12.5" fill="var(--ink-soft)">策略、节点健康、reconciler</text>
+        <rect x="76" y="628" width="452" height="36" rx="6" fill="var(--bg-soft)"/>
+        <text x="92" y="650" font-size="12" fill="var(--ink-soft)">元数据存于 SQLite · MySQL · Postgres —— HA 交给数据库</text>
+      
+        <!-- 散布存储 -->
+        <rect x="596" y="488" width="524" height="246" rx="10" fill="var(--bg-soft)"/>
+        <text x="610" y="506" font-size="11" font-weight="700" letter-spacing="1" fill="var(--fig-accent)">散布 PACK 存储 ×N</text>
+        <rect x="614" y="516" width="488" height="202" rx="8" fill="var(--card)" stroke="var(--ink-soft)" stroke-width="1.5"/>
+        <text x="632" y="542" font-size="15" font-weight="700" fill="var(--ink)">字节面零共识</text>
+        <text x="632" y="566" font-size="12.5" fill="var(--ink-soft)">不可变内容寻址分片 —— 写一次，永不改写</text>
+        <text x="632" y="588" font-size="12.5" fill="var(--ink-soft)">R 副本随机散布，仓库与节点零亲和</text>
+        <text x="632" y="610" font-size="12.5" fill="var(--ink-soft)">节点宕机 → 任一持有者继续服务；reconciler 补齐</text>
+        <rect x="632" y="628" width="452" height="36" rx="6" fill="var(--bg-soft)"/>
+        <text x="648" y="650" font-size="12" fill="var(--ink-soft)">一体化与集群同一对象服务，无特例路径</text>
+      
+        <!-- 核心创新 -->
+        <rect x="40" y="750" width="1080" height="170" rx="10" fill="var(--line)" stroke="var(--ink-soft)" stroke-width="1.2"/>
+        <text x="54" y="768" font-size="11" font-weight="700" letter-spacing="1" fill="var(--ink-soft)">核心创新 —— 目录锚定时间线</text>
+      
+        <text x="76" y="804" font-size="12.5" font-weight="600" fill="var(--ink)">services/</text>
+        <line x1="146" y1="800" x2="252" y2="800" stroke="var(--ink-soft)" stroke-width="1.8"/>
+        <circle cx="160" cy="800" r="5" fill="var(--fig-accent)"/><circle cx="196" cy="800" r="5" fill="var(--fig-accent)"/><circle cx="232" cy="800" r="5" fill="var(--fig-accent)"/>
+        <line x1="252" y1="800" x2="420" y2="800" stroke="var(--ink-soft)" stroke-width="1.4" opacity="0.55"/>
+      
+        <text x="76" y="840" font-size="12.5" font-weight="600" fill="var(--ink)">tools/</text>
+        <line x1="146" y1="836" x2="252" y2="836" stroke="var(--ink-soft)" stroke-width="1.8"/>
+        <circle cx="160" cy="836" r="5" fill="var(--fig-accent)"/><circle cx="196" cy="836" r="5" fill="var(--fig-accent)"/><circle cx="232" cy="836" r="5" fill="var(--fig-accent)"/>
+        <line x1="252" y1="836" x2="420" y2="836" stroke="var(--ink-soft)" stroke-width="1.4" opacity="0.55"/>
+      
+        <text x="76" y="876" font-size="12.5" font-weight="600" fill="var(--ink)">docs/</text>
+        <line x1="146" y1="872" x2="252" y2="872" stroke="var(--ink-soft)" stroke-width="1.8"/>
+        <circle cx="160" cy="872" r="5" fill="var(--fig-accent)"/><circle cx="196" cy="872" r="5" fill="var(--fig-accent)"/><circle cx="232" cy="872" r="5" fill="var(--fig-accent)"/>
+        <line x1="252" y1="872" x2="420" y2="872" stroke="var(--ink-soft)" stroke-width="1.4" opacity="0.55"/>
+      
+        <line x1="420" y1="800" x2="420" y2="872" stroke="var(--ink-soft)" stroke-width="1.4" opacity="0.55"/>
+        <line x1="420" y1="836" x2="470" y2="836" stroke="var(--ink)" stroke-width="2" marker-end="url(#ar)"/>
+      
+        <rect x="478" y="794" width="300" height="84" rx="8" fill="var(--card)" stroke="var(--ink-soft)" stroke-width="2"/>
+        <text x="494" y="820" font-size="14" font-weight="700" fill="var(--ink)">根仓库</text>
+        <text x="494" y="842" font-size="12" fill="var(--ink-soft)">读时线性织入 ——</text>
+        <text x="494" y="860" font-size="12" fill="var(--ink-soft)">git clone 看到一条干净历史</text>
+      
+        <text x="812" y="796" font-size="13" font-weight="600" fill="var(--ink)">任何子目录都是完整仓库</text>
+        <text x="812" y="815" font-size="12" fill="var(--root)">投影历史 —— log、fsck、clone</text>
+        <text x="812" y="839" font-size="13" font-weight="600" fill="var(--ink)">push 只碰一条时间线</text>
+        <text x="812" y="858" font-size="12" fill="var(--root)">跨目录零锁</text>
+        <text x="812" y="882" font-size="13" font-weight="600" fill="var(--ink)">权限边界 = 时间线边界</text>
+        <text x="812" y="901" font-size="12" fill="var(--root)">目录粒度的治理</text>
+      </svg>
       <figcaption>浏览器经无状态 web 层（<code>banyand web</code>——登录、导入、能力档位）接入；其余客户端直达无状态网关；中心 refs 与散布 pack 分片并存；目录时间线读时织入根仓库。完整分层架构图见
       <a href="https://github.com/banyan-vcs/banyan/blob/main/docs/design/overview.md">docs/design/overview.md</a>。</figcaption>
     </figure>
