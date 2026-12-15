@@ -40,8 +40,8 @@
   <div class="wrap">
     <div class="section-head">
       <span class="kicker">文档</span>
-      <h2>二十份文档，同一个仓库</h2>
-      <p class="lede">设计记录与代码同仓——下列每份文档都是主仓 <code>docs/</code> 下的文件，按子模块分组：design、storage、gateway、web、client、integration、operations、project。
+      <h2>二十五份文档，同一个仓库</h2>
+      <p class="lede">设计记录与代码同仓——下列每份文档都是主仓里的文件，按子模块分组：design、storage、gateway、web、client、integration、operations、project，另加根目录的 HTTP 契约与智能体 skill。
       <a href="https://github.com/banyan-vcs/banyan/blob/main/README.zh-CN.md">中文 README</a>
       与英文版保持同步。</p>
     </div>
@@ -61,6 +61,15 @@
       <div class="row"><div class="no">design</div>
         <div><a class="title" href="https://github.com/banyan-vcs/banyan/blob/main/docs/design/workflow.md">工作流</a>
         <p>收敛列车：排队、服务端收敛、force push 守卫。</p></div></div>
+      <div class="row"><div class="no">design</div>
+        <div><a class="title" href="https://github.com/banyan-vcs/banyan/blob/main/docs/design/merge-requests.md">合并请求</a>
+        <p>轻量合并请求：打开、讨论、审批、在服务端合并。</p></div></div>
+      <div class="row"><div class="no">design</div>
+        <div><a class="title" href="https://github.com/banyan-vcs/banyan/blob/main/docs/design/branch-protection.md">分支保护</a>
+        <p>一个分支谁能推、谁能删、谁能改写，合入要几个审批；规则沿目录树向下生效。</p></div></div>
+      <div class="row"><div class="no">design</div>
+        <div><a class="title" href="https://github.com/banyan-vcs/banyan/blob/main/docs/design/subtree-parity.md">子仓对齐</a>
+        <p>设计稿，尚未实现：让子仓拥有与主仓对齐的分支与合并请求。</p></div></div>
       <div class="row"><div class="no">storage</div>
         <div><a class="title" href="https://github.com/banyan-vcs/banyan/blob/main/docs/storage/storage.md">存储</a>
         <p>pack CAS：分片、流式摄入、有界内存服务、寻址与改名。</p></div></div>
@@ -88,6 +97,12 @@
       <div class="row"><div class="no">client</div>
         <div><a class="title" href="https://github.com/banyan-vcs/banyan/blob/main/docs/client/cli.md">CLI</a>
         <p>薄 <code>.banyan</code> 工作区客户端——命令、语义，以及真 git 在哪里接手。</p></div></div>
+      <div class="row"><div class="no">api</div>
+        <div><a class="title" href="https://github.com/banyan-vcs/banyan/blob/main/api/README.md">HTTP 契约</a>
+        <p>每个 HTTP 操作背后的 protobuf IDL；OpenAPI 3.1 由它生成，下发在 <code>/api/v1/openapi.json</code>。</p></div></div>
+      <div class="row"><div class="no">skills</div>
+        <div><a class="title" href="https://github.com/banyan-vcs/banyan/blob/main/skills/README.md">智能体 skill</a>
+        <p>教编码智能体不克隆仓库、直接用 CLI 与契约干活的 skill。</p></div></div>
       <div class="row"><div class="no">integration</div>
         <div><a class="title" href="https://github.com/banyan-vcs/banyan/blob/main/docs/integration/gitaly-compat.md">Gitaly 兼容层</a>
         <p>gitaly gRPC 前端：vendored v19.5.2 上的 163/163 RPC——含设计记录与诚实差异清单。</p></div></div>
@@ -102,13 +117,12 @@
         <p>单节点与 HA 集群两条一条命令走查。</p></div></div>
       <div class="row"><div class="no">operations</div>
         <div><a class="title" href="https://github.com/banyan-vcs/banyan/blob/main/docs/operations/testing.md">测试</a>
-        <p>集成用例矩阵的方法论：13 个子包、113 个测试函数、真 git CLI、内存受限链路。</p></div></div>
+        <p>集成用例矩阵的方法论：12 个包、148 个测试函数、真 git CLI、内存受限链路。</p></div></div>
       <div class="row"><div class="no">project</div>
         <div><a class="title" href="https://github.com/banyan-vcs/banyan/blob/main/docs/project/roadmap.md">路线图</a>
         <p>里程碑：工作流、控制台、HA 线、平台集成。</p></div></div>
     </div>
     <p style="margin-top:26px;color:var(--ink-soft)">
-      旧的数字编号文件名随子模块重组退役——语义命名、稳定路径。
       实时索引见主仓
       <a href="https://github.com/banyan-vcs/banyan/blob/main/docs/README.md">docs/README.md</a>。</p>
   </div>

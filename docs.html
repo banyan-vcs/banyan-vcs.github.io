@@ -40,11 +40,12 @@
   <div class="wrap">
     <div class="section-head">
       <span class="kicker">Documentation</span>
-      <h2>Twenty documents, one repository</h2>
+      <h2>Twenty-five documents, one repository</h2>
       <p class="lede">The design record lives with the code — every document
-      below is a file under <code>docs/</code> in the main repository, grouped
-      by sub-module: design, storage, gateway, web, client, integration,
-      operations, project. They are written in Chinese; the
+      below is a file in the main repository, grouped by sub-module: design,
+      storage, gateway, web, client, integration, operations, project — plus
+      the HTTP contract and the agent skill at the root. They are written in
+      Chinese; the
       <a href="https://github.com/banyan-vcs/banyan/blob/main/README.zh-CN.md">Chinese README</a>
       and the English one are kept in parity.</p>
     </div>
@@ -64,6 +65,15 @@
       <div class="row"><div class="no">design</div>
         <div><a class="title" href="https://github.com/banyan-vcs/banyan/blob/main/docs/design/workflow.md">Workflow</a>
         <p>The convergence merge train: queueing, server-side convergence, force-push guards.</p></div></div>
+      <div class="row"><div class="no">design</div>
+        <div><a class="title" href="https://github.com/banyan-vcs/banyan/blob/main/docs/design/merge-requests.md">Merge requests</a>
+        <p>Lightweight merge requests: open, discuss, approve, merge on the server.</p></div></div>
+      <div class="row"><div class="no">design</div>
+        <div><a class="title" href="https://github.com/banyan-vcs/banyan/blob/main/docs/design/branch-protection.md">Branch protection</a>
+        <p>Who may push, delete or rewrite a branch, and how many approvals a merge needs; rules reach down the directory tree.</p></div></div>
+      <div class="row"><div class="no">design</div>
+        <div><a class="title" href="https://github.com/banyan-vcs/banyan/blob/main/docs/design/subtree-parity.md">Subtree parity</a>
+        <p>A design, not yet built: giving subtrees the branches and merge requests the main repository has.</p></div></div>
       <div class="row"><div class="no">storage</div>
         <div><a class="title" href="https://github.com/banyan-vcs/banyan/blob/main/docs/storage/storage.md">Storage</a>
         <p>The pack CAS: sharding, streaming ingest, bounded-memory serving, addressing and renames.</p></div></div>
@@ -91,6 +101,12 @@
       <div class="row"><div class="no">client</div>
         <div><a class="title" href="https://github.com/banyan-vcs/banyan/blob/main/docs/client/cli.md">CLI</a>
         <p>The thin <code>.banyan</code> workspace client — commands, semantics, and where real git takes over.</p></div></div>
+      <div class="row"><div class="no">api</div>
+        <div><a class="title" href="https://github.com/banyan-vcs/banyan/blob/main/api/README.md">HTTP contract</a>
+        <p>The protobuf IDL behind every HTTP operation; OpenAPI 3.1 is generated from it and served at <code>/api/v1/openapi.json</code>.</p></div></div>
+      <div class="row"><div class="no">skills</div>
+        <div><a class="title" href="https://github.com/banyan-vcs/banyan/blob/main/skills/README.md">Agent skill</a>
+        <p>A skill that teaches a coding agent to drive the CLI and the contract without a clone.</p></div></div>
       <div class="row"><div class="no">integration</div>
         <div><a class="title" href="https://github.com/banyan-vcs/banyan/blob/main/docs/integration/gitaly-compat.md">Gitaly compat layer</a>
         <p>The gitaly gRPC frontend: 163/163 RPCs on vendored v19.5.2 — with design notes and the honest deviations ledger.</p></div></div>
@@ -105,14 +121,13 @@
         <p>Single node and HA-cluster walkthroughs you can run in one command.</p></div></div>
       <div class="row"><div class="no">operations</div>
         <div><a class="title" href="https://github.com/banyan-vcs/banyan/blob/main/docs/operations/testing.md">Testing</a>
-        <p>The integration matrix philosophy: 113 test functions in 13 sub-packages, real git CLI, memory-constrained chains.</p></div></div>
+        <p>The integration matrix philosophy: 148 test functions in 12 packages, real git CLI, memory-constrained chains.</p></div></div>
       <div class="row"><div class="no">project</div>
         <div><a class="title" href="https://github.com/banyan-vcs/banyan/blob/main/docs/project/roadmap.md">Roadmap</a>
         <p>Milestones: workflow, console, HA line, platform integration.</p></div></div>
     </div>
     <p style="margin-top:26px;color:var(--ink-soft)">
-      The old numbered filenames retired with the sub-module reorganization —
-      semantic names, stable paths. The live index is the repo's
+      The live index is the repo's
       <a href="https://github.com/banyan-vcs/banyan/blob/main/docs/README.md">docs/README.md</a>.</p>
   </div>
 </section>
