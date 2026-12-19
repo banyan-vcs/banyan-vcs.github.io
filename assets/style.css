@@ -410,6 +410,35 @@ nav.main a,
   color: var(--ink-soft);
   margin: 6px 0 0;
 }
+/* what is not there yet: a plain list that closes the numbers section —
+   no cards, so it never reads as a feature */
+.notyet {
+  max-width: 60em;
+  margin-top: 60px;
+  padding-top: 34px;
+  border-top: 1px solid var(--line);
+}
+.notyet h3 {
+  font-family: "Iowan Old Style", Palatino, Georgia, "Songti SC", "SimSun", serif;
+  font-size: 20px;
+  font-weight: 600;
+}
+.limits {
+  columns: 2;
+  column-gap: 44px;
+  margin: 0;
+  padding: 0 0 0 22px;
+}
+.limits li {
+  color: var(--ink-soft);
+  font-size: 14.5px;
+  margin-bottom: 10px;
+  break-inside: avoid;
+}
+.limits li::marker {
+  color: var(--mark);
+  font-weight: 600;
+}
 /* ---------- code ---------- */
 pre {
   background: var(--code-bg);
@@ -466,6 +495,14 @@ figure.arch figcaption {
 .doclist {
   display: grid;
   gap: 10px;
+}
+/* group headings — the same five groups as the repo's docs/README.md */
+.doclist h3 {
+  margin: 26px 0 2px;
+  font-size: 16px;
+}
+.doclist h3:first-child {
+  margin-top: 0;
 }
 .doclist .row {
   display: grid;
@@ -587,5 +624,8 @@ footer.site nav {
   }
   .lang {
     margin-left: 0;
+  }
+  .limits {
+    columns: 1;
   }
 }

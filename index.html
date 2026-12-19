@@ -44,7 +44,7 @@
 <section class="hero">
   <div class="wrap">
     <div>
-      <span class="kicker">A git-compatible version control server</span>
+      <span class="kicker">A git server for large monorepos</span>
       <h1>One tree,<br>a forest of timelines.</h1>
       <p class="tagline">独木成林 — the banyan grows new trunks from its own branches.</p>
       <p class="lede">
@@ -110,45 +110,38 @@
   <div class="wrap">
     <div class="section-head">
       <span class="kicker">Why banyan</span>
-      <h2>Git won. Hosting huge repos is still unsolved.</h2>
-      <p class="lede">Five observations shape the design — and two structural
-      answers follow from them.</p>
+      <h2>Three things get hard when a repository grows</h2>
+      <p class="lede">Three decisions answer them.</p>
     </div>
     <div class="steps">
-      <div class="card"><h3>Git is the standard</h3>
-        <p>Two decades deep, from personal projects to the largest
-        enterprises. Banyan never asks anyone to leave git; it replaces the
-        storage server behind the protocol.</p></div>
-      <div class="card"><h3>Huge repos sit poorly on git</h3>
-        <p>Android-scale monorepos: tens of GB, millions of objects,
-        hour-long clones. Shallow and partial clone treat symptoms; the
-        "reachable means cloned" assumption stays.</p></div>
-      <div class="card"><h3>Monorepos keep growing</h3>
-        <p>On modern build systems (Bazel / Buck), source dependency keeps
-        code alive: atomic cross-package changes, no release lag.</p></div>
-      <div class="card"><h3>Directory permissions become structural</h3>
-        <p>Departmental boundaries, compliance isolation, vendor visibility.
-        Git's model stops at repo granularity; splitting into separate repos
-        destroys what a monorepo is for.</p></div>
-      <div class="card"><h3>AI agents raise the tempo</h3>
-        <p>Collaboration moves from human-days to agent-minutes, straining
-        git's centralized-ref model: push locks, full negotiation,
-        force-push cascades.</p></div>
+      <div class="card"><h3>Big repositories are expensive to clone</h3>
+        <p>An Android-scale monorepo is tens of gigabytes and millions of
+        objects. Shallow, sparse and partial clone soften this; "reachable
+        means cloned" is still the rule underneath.</p></div>
+      <div class="card"><h3>Permissions stop at the repository</h3>
+        <p>A monorepo needs access control per directory: team boundaries,
+        compliance, contractors. Git has no such notion, and splitting the
+        monorepo into many repositories gives up what a monorepo is
+        for.</p></div>
+      <div class="card"><h3>Writers queue on one reference</h3>
+        <p>AI agents push every few minutes, and git's centralized refs
+        answer with push locks, full negotiation and force-push
+        cascades.</p></div>
     </div>
     <div class="grid pillars" style="margin-top:34px">
-      <div class="card"><h3>Distributed by construction</h3>
-        <p>Sharded pack CAS with a small metadata plane: storage scales
-        horizontally and never binds to one machine. Code — the core
-        enterprise asset — gets the reliability of a database, not of a
-        single disk.</p></div>
-      <div class="card"><h3>Directory-anchored timelines</h3>
-        <p>Every directory owns its commit history. Any subtree is a repo,
-        transfers are O(subtree), directories never lock each other — and a
-        permission boundary is simply a timeline boundary.</p></div>
+      <div class="card"><h3>Every directory has its own timeline</h3>
+        <p>A commit belongs to a directory, so any subdirectory is a
+        complete repository and a permission boundary is a timeline
+        boundary.</p></div>
+      <div class="card"><h3>A push writes one timeline</h3>
+        <p>Writers in different directories never block each other; the root
+        repository is woven on read, its history assembled linearly and
+        never merged on write.</p></div>
+      <div class="card"><h3>Pack shards are immutable, metadata is central</h3>
+        <p>Shards are content-addressed and replicated across storage nodes;
+        the refs service is the only serialization point. The bytes need no
+        consensus protocol, and storage grows by adding nodes.</p></div>
     </div>
-    <p style="margin-top:26px;max-width:46em;color:var(--ink-soft)">
-      Long term: code storage as an independent infrastructure layer — any
-      platform, any client, any scale.</p>
   </div>
 </section>
 
@@ -156,7 +149,7 @@
   <div class="wrap">
     <div class="section-head">
       <span class="kicker">What works today</span>
-      <h2>Eleven things the server does differently</h2>
+      <h2>Twelve things the server does differently</h2>
     </div>
     <div class="grid">
       <div class="card"><h3><span class="glyph">⑂</span>Any subtree is a repo</h3>
@@ -178,18 +171,29 @@
         converge server-side (a pure-Go merge-ort subset). Eight concurrent
         writers land in one pass — no client-side rebase loops, no
         force-push cascades.</p></div>
-      <div class="card"><h3><span class="glyph">⬢</span>HA by construction</h3>
+      <div class="card"><h3><span class="glyph">⬢</span>Lose a storage node, keep serving</h3>
         <p>A refs service, scattered pack storage with R replicas, stateless
         gateways. Kill a storage node and reads and writes keep going while
         the reconciler restores replicas — verified end to end.</p></div>
       <div class="card"><h3><span class="glyph">⚿</span>Governance built in</h3>
-        <p>Authorization at repo / directory / branch granularity, personal
+        <p>Authorization at repo / directory / branch granularity, with
+        passwords, tokens, SSH keys, OAuth login and GitLab SSO. Personal
         branch visibility, full-clone size budgets, receive hooks, and an ops
         plane (pprof + serve-path counters) for every deployment shape.</p></div>
-      <div class="card"><h3><span class="glyph">☘</span>Thin CLI when you want it</h3>
+      <div class="card"><h3><span class="glyph">✓</span>Review before the merge</h3>
+        <p>Merge requests with approval, discussion and inline edits. A rule
+        on each branch says who pushes to it directly, who deletes or rewinds
+        it and how many approvals a merge needs; a rule on the root reaches
+        down the directory tree.</p></div>
+      <div class="card"><h3><span class="glyph">☘</span>A CLI, a contract, an agent skill</h3>
         <p>An optional <code>.banyan</code> workspace downloads only what a
-        checkout needs — no local history, status stays online-fast. Real git
-        remains the compatibility boundary and the full-fidelity fallback.</p></div>
+        checkout needs — no local history, status stays online-fast. The same
+        binary drives a repository over HTTP with no workspace at all:
+        branches, files, history, merge requests. Every operation is defined
+        in a protobuf IDL and published as OpenAPI 3.1 at
+        <code>/api/v1/openapi.json</code>; a bundled skill teaches a coding
+        agent to use it. Real git remains the compatibility boundary and the
+        full-fidelity fallback.</p></div>
       <div class="card"><h3><span class="glyph">▦</span>Storage that behaves</h3>
         <p>Geometric repack that never rewrites the big pack, 64-bit idx
         offsets, streamed ingest that survives multi-hundred-GB imports,
@@ -199,16 +203,19 @@
         v19.5.2 — point GitLab's <code>gitaly.yml</code> at banyand and the
         storage node behind GitLab is banyan.</p></div>
       <div class="card"><h3><span class="glyph">◍</span>Its own web console</h3>
-        <p>A Go web tier — <code>banyand web</code> — fronts the gateway as
-        the control plane: local or GitHub/GitLab OAuth sign-in, browsing,
-        tokens, subtree governance, and repo import from github.com,
-        gitlab.com or self-hosted GitLab. Capability profiles shape it: the
-        full console standalone, a subtree companion inside GitLab.</p></div>
+        <p>A Go web tier — <code>banyand web</code>, with
+        <code>banyand console</code> as the control plane behind it. Sign in
+        with a local account or GitHub/GitLab OAuth, then browse code,
+        history, diff and blame, review merge requests, set branch rules,
+        manage members and tokens, and import a repository from github.com,
+        gitlab.com or a self-hosted GitLab. Capability profiles shape it:
+        the full console standalone, a subtree companion inside GitLab.</p></div>
       <div class="card"><h3><span class="glyph">⚙</span>A production posture</h3>
         <p>Secure by default: unauthenticated client-facing roles and
         tokenless gitaly refuse to boot; production metadata defaults to
-        PostgreSQL (MySQL supported). SIGTERM drains in-flight transfers;
-        every role serves <code>/metrics</code>.</p></div>
+        PostgreSQL (MySQL supported); a cluster's internal surfaces answer
+        only to a shared token. SIGTERM drains in-flight transfers; every
+        role serves <code>/metrics</code>.</p></div>
     </div>
   </div>
 </section>
@@ -226,15 +233,37 @@
       <div class="stat"><div class="num">1.13×</div>
         <p>full-clone bytes vs git on git.git — warm wall time at parity</p></div>
       <div class="stat"><div class="num">0.61×</div>
-        <p>shallow-clone wall time, same repository</p></div>
+        <p>shallow-clone wall time, same repository — at 1.08× the bytes</p></div>
       <div class="stat"><div class="num">0.99×</div>
         <p>advertisement bytes for those 2,031 refs</p></div>
       <div class="stat"><div class="num">35<small>%</small></div>
         <p>subtree-clone bytes vs the full clone — a shape git does not have</p></div>
+      <div class="stat"><div class="num">2.4<small> GB</small></div>
+        <p>peak heap of the flagship clone, under a 6 GB soft limit</p></div>
       <div class="stat"><div class="num">12.3<small> MiB</small></div>
         <p>peak heap serving a 72 MiB clone under a 64 MiB soft limit</p></div>
       <div class="stat"><div class="num">151</div>
         <p>integration test functions, the real git CLI as the client</p></div>
+    </div>
+    <div class="notyet">
+      <h3>What is not there yet</h3>
+      <ol class="limits">
+        <li>Push stays on protocol v0; git itself never defined v2 for
+        receive-pack. Fetch speaks v2 natively.</li>
+        <li><code>--shallow-since</code> and <code>--shallow-exclude</code>
+        are not offered, and a push from a shallow clone is refused.</li>
+        <li>A force push that rewrites a subtree's history is refused unless
+        the repository opts in or a branch rule allows it.</li>
+        <li>The refs service is a single instance; storage nodes replicate
+        through it. Metadata lives in SQLite, MySQL or PostgreSQL, packs on
+        local disks.</li>
+        <li>There is no praefect replication protocol: GitLab sees a cluster
+        of one, and replication is banyan's own.</li>
+        <li>A storage layer, not a DevOps platform. It has what writing
+        needs — merge requests, branch rules, a web console — and leaves CI,
+        issues and the rest to platforms such as GitLab, which can run on
+        banyan storage.</li>
+      </ol>
     </div>
   </div>
 </section>
@@ -252,7 +281,9 @@
 <span class="c"># web  http://localhost:8101 (alice/bob/admin, password demo)
 # git  http://alice:demo@localhost:8100/r/demo.git</span>
 
-<span class="c"># a first push auto-creates the repo (main is admin-push-only):</span>
+<span class="c"># ssh  ssh://alice@localhost:8102/r/demo.git</span>
+
+<span class="c"># the first push creates the repository:</span>
 git push http://admin:demo@localhost:8100/r/demo.git main
 
 git clone http://alice:demo@localhost:8100/r/demo.git
@@ -263,14 +294,21 @@ git clone http://alice:demo@localhost:8100/r/demo.git/tree/frameworks/base</code
         <h3>HA cluster demo</h3>
 <pre><code><span class="c"># refs service + 4 storage nodes + stateless gateway,
 # packs scattered at 3 replicas; kill a node, keep serving</span>
-docker compose -f docker-compose.cluster.yml up -d
+bash demo/cluster-demo.sh
 
-<span class="c"># or the full guided walkthrough:</span>
-bash demo/cluster-demo.sh</code></pre>
+<span class="c"># by hand — shares port 8100 with the single-node stack:
+#   docker compose -f docker-compose.cluster.yml up -d</span></code></pre>
+      </div>
+      <div>
+        <h3>GitLab on banyan storage</h3>
+<pre><code><span class="c"># a real GitLab whose only gitaly storage node is banyan (~4 GiB)</span>
+docker compose -f demo/gitlab/docker-compose.yml up -d
+demo/gitlab/provision.sh
+<span class="c"># GitLab UI http://localhost:8180</span></code></pre>
       </div>
       <div>
         <h3>From source</h3>
-<pre><code>go build ./... &amp;&amp; go vet ./...
+<pre><code>go build ./... &amp;&amp; go vet ./... &amp;&amp; go test ./...
 
 <span class="c"># -dev = unauthenticated local mode; production boots authed or not at all</span>
 go run ./cmd/banyand \
@@ -278,9 +316,19 @@ go run ./cmd/banyand \
   -root ./banyand-data -meta sqlite
 
 git remote add banyan http://127.0.0.1:8097/r/myrepo.git
-git push banyan main   <span class="c"># first push auto-creates</span></code></pre>
+git push banyan main   <span class="c"># first push auto-creates</span>
+
+<span class="c"># thin workspace: no .git, history stays on the server</span>
+go run ./cmd/banyan clone http://127.0.0.1:8097/r/myrepo.git</code></pre>
       </div>
     </div>
+    <p style="margin-top:26px;max-width:46em;color:var(--ink-soft)">
+      On a network that cannot reach the Go and npm registries, build
+      through a mirror:
+      <code>docker compose build --build-arg GOPROXY=https://mirrors.aliyun.com/goproxy/</code>,
+      or <code>GOPROXY=https://mirrors.aliyun.com/goproxy/ bash demo/cluster-demo.sh</code>
+      for the cluster walkthrough. The step-by-step tour, pitfalls included,
+      is <a href="https://github.com/banyan-vcs/banyan/blob/main/docs/operations/docker-demo.md">docs/operations/docker-demo.md</a>.</p>
   </div>
 </section>
 
@@ -315,7 +363,7 @@ git push banyan main   <span class="c"># first push auto-creates</span></code></
           <text x="72" y="147" font-size="14" font-weight="600" fill="var(--ink)">git · IDE · CI · AI agents</text>
           <text x="72" y="167" font-size="11.5" fill="var(--root)">plain git — clone, fetch, push</text>
           <rect x="330" y="124" width="252" height="54" rx="8" fill="var(--card)" stroke="var(--line)" stroke-width="1.5"/>
-          <text x="346" y="147" font-size="14" font-weight="600" fill="var(--ink)">GitLab / Gitea</text>
+          <text x="346" y="147" font-size="14" font-weight="600" fill="var(--ink)">GitLab</text>
           <text x="346" y="167" font-size="11.5" fill="var(--root)">banyan is their storage node</text>
           <rect x="604" y="124" width="252" height="54" rx="8" fill="var(--card)" stroke="var(--line)" stroke-width="1.5"/>
           <text x="620" y="147" font-size="14" font-weight="600" fill="var(--ink)">banyan CLI</text>
@@ -427,7 +475,7 @@ git push banyan main   <span class="c"># first push auto-creates</span></code></
   <div class="wrap">
     <div>
       <a class="brand" href="./"><img src="assets/avatar.png" alt="">banyan</a>
-      <p style="margin:8px 0 0;font-size:13px">MIT licensed · <a href="https://github.com/banyan-vcs/banyan/blob/main/LICENSE">license</a></p>
+      <p style="margin:8px 0 0;font-size:13px">The core is <a href="https://github.com/banyan-vcs/banyan/blob/main/LICENSE">MIT licensed</a></p>
     </div>
     <nav>
       <a href="https://github.com/banyan-vcs/banyan">GitHub</a>
