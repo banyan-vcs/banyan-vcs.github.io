@@ -14,7 +14,7 @@
         } catch (e) {}
       })();
     </script>
-<meta name="description" content="banyan 文档集：设计、存储、网关、Web 层、客户端、集成与运维——主仓库中的二十份文档。">
+<meta name="description" content="banyan 文档集：主仓库中的二十八份文档，按你想做什么分组——理解设计、协作与保护、部署与运维、接入与使用、参与开发。">
 <link rel="icon" href="../assets/avatar.png" type="image/png">
 <link rel="stylesheet" href="../assets/style.css">
 <script src="../assets/lang.js"></script>
@@ -40,12 +40,13 @@
   <div class="wrap">
     <div class="section-head">
       <span class="kicker">文档</span>
-      <h2>二十五份文档，同一个仓库</h2>
-      <p class="lede">设计记录与代码同仓——下列每份文档都是主仓里的文件，按子模块分组：design、storage、gateway、web、client、integration、operations、project，另加根目录的 HTTP 契约与智能体 skill。
+      <h2>二十八份文档，同一个仓库</h2>
+      <p class="lede">设计记录与代码同仓——下列每份文档都是主仓里的文件，按"你想做什么"分组，与仓库自己的索引是同一套五个分组。
       <a href="https://github.com/banyan-vcs/banyan/blob/main/README.zh-CN.md">中文 README</a>
       与英文版保持同步。</p>
     </div>
     <div class="doclist">
+      <h3>理解设计</h3>
       <div class="row"><div class="no">design</div>
         <div><a class="title" href="https://github.com/banyan-vcs/banyan/blob/main/docs/design/overview.md">总览</a>
         <p>banyan 是什么，一页说清：架构地图与核心设计判断。</p></div></div>
@@ -54,73 +55,86 @@
         <p>定位论题：代码存储成为独立的基础设施层。</p></div></div>
       <div class="row"><div class="no">design</div>
         <div><a class="title" href="https://github.com/banyan-vcs/banyan/blob/main/docs/design/data-model.md">数据模型</a>
-        <p>目录锚定时间线、织入引擎、assembly-on-read。</p></div></div>
+        <p>目录锚定时间线、织入引擎、assembly-on-read——以及项目树、分组、成员、账号各表。</p></div></div>
+      <div class="row"><div class="no">design</div>
+        <div><a class="title" href="https://github.com/banyan-vcs/banyan/blob/main/docs/design/workflow.md">工作流</a>
+        <p>同一目录里的多个写入者互不拒绝：快照、栈、同步，以及背后的服务端收敛。</p></div></div>
       <div class="row"><div class="no">design</div>
         <div><a class="title" href="https://github.com/banyan-vcs/banyan/blob/main/docs/design/derived-data.md">派生数据</a>
         <p>织入视图、缓存与失效——什么算出来、什么存下来、什么丢弃。</p></div></div>
-      <div class="row"><div class="no">design</div>
-        <div><a class="title" href="https://github.com/banyan-vcs/banyan/blob/main/docs/design/workflow.md">工作流</a>
-        <p>收敛列车：排队、服务端收敛、force push 守卫。</p></div></div>
+      <div class="row"><div class="no">storage</div>
+        <div><a class="title" href="https://github.com/banyan-vcs/banyan/blob/main/docs/storage/storage.md">存储</a>
+        <p>对象存在哪、怎样读写：分片 pack、元数据服务、一次 push 与一次 fetch 的路径、repack 与导入。</p></div></div>
+      <div class="row"><div class="no">storage</div>
+        <div><a class="title" href="https://github.com/banyan-vcs/banyan/blob/main/docs/storage/indexing-packing.md">索引与打包</a>
+        <p>代数索引、idx v2 64 位偏移、几何 repack。</p></div></div>
+      <div class="row"><div class="no">gateway</div>
+        <div><a class="title" href="https://github.com/banyan-vcs/banyan/blob/main/docs/gateway/git-compat.md">git 兼容</a>
+        <p>协议边界：smart HTTP 与 SSH、协商语义、已接受的偏离——逐项对照真 git 验证。</p></div></div>
+      <div class="row"><div class="no">gateway</div>
+        <div><a class="title" href="https://github.com/banyan-vcs/banyan/blob/main/docs/gateway/service-api.md">服务层与 API</a>
+        <p>服务层，以及 <code>banyand</code> 怎样装配各角色：<code>/api/v1</code> 面、gitaly 前端、配置。</p></div></div>
+      <h3>协作与保护</h3>
       <div class="row"><div class="no">design</div>
         <div><a class="title" href="https://github.com/banyan-vcs/banyan/blob/main/docs/design/merge-requests.md">合并请求</a>
-        <p>轻量合并请求：打开、讨论、审批、在服务端合并。</p></div></div>
+        <p>打开、讨论、审批、在服务端合并——以及只经合并请求进入受保护分支的 merge-request-only 档。</p></div></div>
       <div class="row"><div class="no">design</div>
         <div><a class="title" href="https://github.com/banyan-vcs/banyan/blob/main/docs/design/branch-protection.md">分支保护</a>
         <p>一个分支谁能推、谁能删、谁能改写，合入要几个审批；规则沿目录树向下生效。</p></div></div>
       <div class="row"><div class="no">design</div>
         <div><a class="title" href="https://github.com/banyan-vcs/banyan/blob/main/docs/design/subtree-parity.md">子仓对齐</a>
         <p>设计稿，尚未实现：让子仓拥有与主仓对齐的分支与合并请求。</p></div></div>
-      <div class="row"><div class="no">storage</div>
-        <div><a class="title" href="https://github.com/banyan-vcs/banyan/blob/main/docs/storage/storage.md">存储</a>
-        <p>pack CAS：分片、流式摄入、有界内存服务、寻址与改名。</p></div></div>
-      <div class="row"><div class="no">storage</div>
-        <div><a class="title" href="https://github.com/banyan-vcs/banyan/blob/main/docs/storage/indexing-packing.md">索引与打包</a>
-        <p>代数索引、idx v2 64 位偏移、几何 repack。</p></div></div>
+      <h3>部署与运维</h3>
+      <div class="row"><div class="no">operations</div>
+        <div><a class="title" href="https://github.com/banyan-vcs/banyan/blob/main/docs/operations/docker-demo.md">Docker 演示</a>
+        <p>三套栈各一条命令：单节点、HA 集群、跑在 banyan 存储上的真 GitLab——连同常见坑。</p></div></div>
       <div class="row"><div class="no">storage</div>
         <div><a class="title" href="https://github.com/banyan-vcs/banyan/blob/main/docs/storage/ha.md">高可用</a>
         <p>refs 服务 + 散布 pack：故障检测、failover、副本恢复、节点回归。</p></div></div>
       <div class="row"><div class="no">gateway</div>
-        <div><a class="title" href="https://github.com/banyan-vcs/banyan/blob/main/docs/gateway/git-compat.md">git 兼容</a>
-        <p>协议边界：smart HTTP 与 SSH、协商语义、已接受的偏离——逐项对照真 git 验证。</p></div></div>
-      <div class="row"><div class="no">gateway</div>
-        <div><a class="title" href="https://github.com/banyan-vcs/banyan/blob/main/docs/gateway/service-api.md">服务层与 API</a>
-        <p>服务层抽象与 <code>/api/v1</code> 面，以及内部 RPC 面。</p></div></div>
-      <div class="row"><div class="no">gateway</div>
         <div><a class="title" href="https://github.com/banyan-vcs/banyan/blob/main/docs/gateway/authorization.md">授权</a>
         <p>仓库/目录/分支三粒度、个人分支可见性、单机与集群的策略源——静态表、GitLab SSO 或 OAuth provider。</p></div></div>
+      <div class="row"><div class="no">operations</div>
+        <div><a class="title" href="https://github.com/banyan-vcs/banyan/blob/main/docs/operations/performance.md">性能</a>
+        <p>内存预算体系、瓶颈台账、实测收益，以及对照 git http-backend 的基准报告（§3a、§3b）。</p></div></div>
+      <div class="row"><div class="no">project</div>
+        <div><a class="title" href="https://github.com/banyan-vcs/banyan/blob/main/docs/project/roadmap.md">路线图</a>
+        <p>里程碑：工作流、控制台、HA 线、平台集成。</p></div></div>
+      <h3>接入与使用</h3>
+      <div class="row"><div class="no">client</div>
+        <div><a class="title" href="https://github.com/banyan-vcs/banyan/blob/main/docs/client/cli.md">CLI</a>
+        <p><code>banyan</code> 命令行的设计：薄工作区、命令面、协议与输出约定。完整命令参考是<a href="https://github.com/banyan-vcs/banyan/blob/main/skills/banyan/references/cli.md">生成的</a>。</p></div></div>
+      <div class="row"><div class="no">skills</div>
+        <div><a class="title" href="https://github.com/banyan-vcs/banyan/blob/main/skills/README.md">智能体 skill</a>
+        <p>教编码智能体不克隆仓库、直接用 CLI 与契约干活的 skill。</p></div></div>
+      <div class="row"><div class="no">api</div>
+        <div><a class="title" href="https://github.com/banyan-vcs/banyan/blob/main/api/README.md">HTTP 契约</a>
+        <p>每个 HTTP 操作背后的 protobuf IDL；OpenAPI 3.1 由它生成，下发在 <code>/api/v1/openapi.json</code>。</p></div></div>
       <div class="row"><div class="no">web</div>
         <div><a class="title" href="https://github.com/banyan-vcs/banyan/blob/main/docs/web/web-layer.md">Web 层</a>
         <p><code>banyand web</code>：会话与 OAuth provider、能力档位、导入编排——web / gateway / 存储三层独立站。</p></div></div>
       <div class="row"><div class="no">web</div>
+        <div><a class="title" href="https://github.com/banyan-vcs/banyan/blob/main/web/README.md">Web 控制台前端</a>
+        <p>React 控制台前端与服务端：构建、开发、页面。</p></div></div>
+      <div class="row"><div class="no">web</div>
         <div><a class="title" href="https://github.com/banyan-vcs/banyan/blob/main/docs/web/console.md">控制台</a>
         <p>产品侧控制台（<code>banyand console</code>）：组/项目路由、PAT 认证、子树作用域成员角色。</p></div></div>
-      <div class="row"><div class="no">client</div>
-        <div><a class="title" href="https://github.com/banyan-vcs/banyan/blob/main/docs/client/cli.md">CLI</a>
-        <p>薄 <code>.banyan</code> 工作区客户端——命令、语义，以及真 git 在哪里接手。</p></div></div>
-      <div class="row"><div class="no">api</div>
-        <div><a class="title" href="https://github.com/banyan-vcs/banyan/blob/main/api/README.md">HTTP 契约</a>
-        <p>每个 HTTP 操作背后的 protobuf IDL；OpenAPI 3.1 由它生成，下发在 <code>/api/v1/openapi.json</code>。</p></div></div>
-      <div class="row"><div class="no">skills</div>
-        <div><a class="title" href="https://github.com/banyan-vcs/banyan/blob/main/skills/README.md">智能体 skill</a>
-        <p>教编码智能体不克隆仓库、直接用 CLI 与契约干活的 skill。</p></div></div>
-      <div class="row"><div class="no">integration</div>
-        <div><a class="title" href="https://github.com/banyan-vcs/banyan/blob/main/docs/integration/gitaly-compat.md">Gitaly 兼容层</a>
-        <p>gitaly gRPC 前端：vendored v19.5.2 上的 163/163 RPC——含设计记录与诚实差异清单。</p></div></div>
       <div class="row"><div class="no">integration</div>
         <div><a class="title" href="https://github.com/banyan-vcs/banyan/blob/main/docs/integration/gitlab-integration.md">GitLab 集成</a>
         <p>banyan 作 GitLab 的存储节点：一键 demo、接线与验证——以及内嵌的子树控制台。</p></div></div>
-      <div class="row"><div class="no">operations</div>
-        <div><a class="title" href="https://github.com/banyan-vcs/banyan/blob/main/docs/operations/performance.md">性能</a>
-        <p>内存预算体系、瓶颈台账、实测收益，以及多轮基准实测报告与劣化归因（§3a）。</p></div></div>
-      <div class="row"><div class="no">operations</div>
-        <div><a class="title" href="https://github.com/banyan-vcs/banyan/blob/main/docs/operations/docker-demo.md">Docker 演示</a>
-        <p>单节点与 HA 集群两条一条命令走查。</p></div></div>
+      <div class="row"><div class="no">integration</div>
+        <div><a class="title" href="https://github.com/banyan-vcs/banyan/blob/main/docs/integration/gitaly-compat.md">Gitaly 兼容层</a>
+        <p>gitaly gRPC 前端：vendored v19.5.2 上的 163/163 RPC——含设计记录与诚实差异清单。</p></div></div>
+      <h3>参与开发</h3>
       <div class="row"><div class="no">operations</div>
         <div><a class="title" href="https://github.com/banyan-vcs/banyan/blob/main/docs/operations/testing.md">测试</a>
         <p>集成用例矩阵的方法论：12 个包、151 个测试函数、真 git CLI、内存受限链路。</p></div></div>
-      <div class="row"><div class="no">project</div>
-        <div><a class="title" href="https://github.com/banyan-vcs/banyan/blob/main/docs/project/roadmap.md">路线图</a>
-        <p>里程碑：工作流、控制台、HA 线、平台集成。</p></div></div>
+      <div class="row"><div class="no">root</div>
+        <div><a class="title" href="https://github.com/banyan-vcs/banyan/blob/main/AGENTS.md">AGENTS.md</a>
+        <p>仓库工作规则：以 git 源码为行为基准、提交分层、契约怎么改。</p></div></div>
+      <div class="row"><div class="no">enterprise</div>
+        <div><a class="title" href="https://github.com/banyan-vcs/banyan/blob/main/enterprise/README.md">商业版模块</a>
+        <p>独立的 Go module 与许可证；依赖只能单向——核心永不引用它。</p></div></div>
     </div>
     <p style="margin-top:26px;color:var(--ink-soft)">
       实时索引见主仓
