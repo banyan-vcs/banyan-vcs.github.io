@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>banyan — 演进开屏</title>
 <link rel="icon" href="../assets/avatar.png" type="image/png">
-<script>try{localStorage.setItem("banyan.introSeen","1");}catch(e){}</script>
 <style>
 /* ============================================================
    banyan 首页 · 炫版视觉稿
@@ -294,7 +293,7 @@ body.bye #evo, body.bye #evofx, body.bye .hero-copy, body.bye .nav, body.bye .he
   <a class="nl" href="../index.html" onclick="try{sessionStorage.setItem('banyan.intro','1')}catch(e){}">进入介绍首页</a>
   <a class="nl" href="../docs.html">文档</a>
   <a class="nl" href="../intro.html" lang="en">EN</a>
-  <a class="nl" href="#" onclick="try{localStorage.removeItem('banyan.introSeen')}catch(e){}" style="opacity:.7">跳过开屏</a>
+  <a class="nl" href="../index.html" style="opacity:.7">跳过开屏</a>
 </nav>
 <header class="hero" id="hero">
   <canvas id="evo"></canvas>
@@ -327,6 +326,8 @@ document.addEventListener("click", function (ev) {
   var h = a.getAttribute("href");
   if (h.charAt(0) === "#" || h.indexOf("http") === 0 || h.indexOf("javascript") === 0) return;
   ev.preventDefault();
+  // 开屏是恒黑的：任何内链离场都把本会话带进黑夜主题，并顺带置位门闩
+  try { sessionStorage.setItem("banyan.intro", "1"); sessionStorage.setItem("banyan.dark", "1"); } catch (e) {}
   document.body.classList.add("bye");
   setTimeout(function () { location.href = a.href; }, 300);
 });

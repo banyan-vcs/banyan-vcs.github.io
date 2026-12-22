@@ -17,10 +17,16 @@
     }
   }
 
+  function splashNight() {
+    // sessions arriving from the intro splash stay in the splash's dark
+    // until the visitor expresses an explicit theme choice (apply() clears it)
+    try { return sessionStorage.getItem("banyan.dark") === "1"; } catch (e) { return false; }
+  }
+
   function effectiveDark() {
     var t = stored();
     if (t !== "auto") return t === "dark";
-    return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+    return splashNight() || (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
   }
 
   function persist(t) {
@@ -35,6 +41,8 @@
     if (t === "light" || t === "dark") el.setAttribute("data-theme", t);
     else el.removeAttribute("data-theme");
     persist(t);
+    // a manual choice ends the splash's dark suggestion for this session
+    try { sessionStorage.removeItem("banyan.dark"); } catch (e) {}
     paint();
   }
 
