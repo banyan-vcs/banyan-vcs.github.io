@@ -105,6 +105,7 @@ a { color: inherit; text-decoration: none; }
 .hero { position: relative; min-height: 100vh; display: flex; align-items: center; overflow: hidden; }
 #evo { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: crosshair; }
 #evofx { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+#evotx { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .hero-copy {
   position: relative; z-index: 2; max-width: 660px;
   padding: 120px 40px 80px 7vw;
@@ -296,19 +297,21 @@ body.bye #evo, body.bye #evofx, body.bye .hero-copy, body.bye .nav, body.bye .he
 <header class="hero" id="hero">
   <canvas id="evo"></canvas>
   <canvas id="evofx" aria-hidden="true"></canvas>
+  <canvas id="evotx" aria-hidden="true"></canvas>
   <div class="hero-copy">
-    <p class="kicker">Ultra-scale branching, built for agents</p>
-    <h1 class="wordmark">Massive branching,<br>zero queues.</h1>
+    <p class="kicker">The next-gen VCS built for the agent era</p>
+    <h1 class="wordmark">Code management for<br>agent-era collaboration.</h1>
+  <style>/* EN 标题单列字号 */ .hero h1.wordmark { font-size: clamp(26px, 2.8vw, 32px); line-height: 1.3; } .hero .hero-slogan { font-size: clamp(17px, 1.9vw, 23px); }</style>
   <style>/* EN 标题字数更长，字号单列 */ .hero h1.wordmark { font-size: clamp(28px, 3.9vw, 46px); line-height: 1.25; }</style>
-    <p class="hero-slogan">banyan — collaboration at agent scale</p>
-    <p class="hero-sub">Thousands of agents push one monorepo in parallel: every subdirectory is a complete repository with its own timeline, permissions follow directories, and merges happen on read. Clients stay on standard git.</p>
+    <p class="hero-slogan">banyan — fast subproject access, agents that never interfere</p>
+    <p class="hero-sub">Every subdirectory is a complete repository: clones and reads stay on its own timeline for fast access, agents advance independently without interfering, and merges happen on read. Clients stay on standard git.</p>
     <div class="hero-acts">
       <a class="btn primary" href="./">Enter the site</a>
       <a class="btn ghost" href="https://github.com/banyan-vcs/banyan#quick-start" target="_blank" rel="noopener">Quick start</a>
       <a class="btn ghost" href="https://github.com/banyan-vcs/banyan" target="_blank" rel="noopener">GitHub</a>
     </div>
   </div>
-  <div class="hero-hint">watch thousands of timelines grow in parallel</div>
+  <div class="hero-hint">watch agent-era collaboration grow</div>
   <div class="hero-tip">click to fork a new timeline</div>
 </header>
 <script src="assets/theme.js" defer></script>
@@ -331,6 +334,7 @@ document.addEventListener("click", function (ev) {
 (function () {
   var cv = document.getElementById("evo"), ctx = cv.getContext("2d");
   var fx = document.getElementById("evofx"), fxc = fx.getContext("2d");
+  var tx = document.getElementById("evotx"), txc = tx.getContext("2d");
   var hero = document.getElementById("hero");
   var reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
   var W = 0, H = 0, dpr = 1;
@@ -355,6 +359,7 @@ document.addEventListener("click", function (ev) {
     W = hero.clientWidth; H = hero.clientHeight;
     cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     fx.width = W * dpr; fx.height = H * dpr; fxc.setTransform(dpr, 0, 0, dpr, 0, 0);
+    tx.width = W * dpr; tx.height = H * dpr; txc.setTransform(dpr, 0, 0, dpr, 0, 0);
     ROW0 = Math.max(120, H * 0.16);
     buildNebula();
     buildStars();
@@ -492,6 +497,7 @@ document.addEventListener("click", function (ev) {
     shocks = []; pulses = []; nextPulseAt = now + 1500;
     spareLabels = ["tools/", "vendor/", "tests/", "libcore/", "apps/tv"];
     fxc.clearRect(0, 0, W, H);
+    txc.clearRect(0, 0, W, H);
   }
 
   function execBeat(b, now) {
@@ -674,17 +680,6 @@ document.addEventListener("click", function (ev) {
           ctx.moveTo(l.x, y - fl); ctx.lineTo(l.x, y + fl);
           ctx.stroke();
         }
-        // 文案：新光点高亮，产生子节点后变暗
-        if (nd.cap) {
-          var young = now - nd.capBorn < 1400;
-          ctx.globalAlpha = k * fade * (nd.lit ? 0.96 : 0.32);
-          ctx.fillStyle = young && nd.lit ? GOLD : (nd.lit ? CREAM : DIMTXT);
-          ctx.font = "11px ui-monospace, Consolas, monospace";
-          var right = l.x < W * 0.72;
-          ctx.textAlign = right ? "left" : "right";
-          ctx.fillText(nd.cap, right ? l.x + 11 : l.x - 11, y + 4);
-          ctx.textAlign = "left";
-        }
         ctx.globalAlpha = 1;
       });
     });
@@ -705,7 +700,7 @@ document.addEventListener("click", function (ev) {
           var y = sy(nd.y);
           if (y < -30 || y > H + 30) return;
           var boost = nd.lit ? 1 : 0.55;
-          bloom(l.x, y, (nd.lit ? 34 : 20) * wobble,
+          bloom(l.x, y, (nd.lit ? 30 : 18) * wobble,
             "rgba(255,246,220," + (0.8 * boost * fade).toFixed(3) + ")",
             "rgba(252,216,84," + (0.45 * boost * fade).toFixed(3) + ")");
         });
@@ -744,7 +739,26 @@ document.addEventListener("click", function (ev) {
         bloom(px, sy(py), 17, "rgba(255,252,238,1)", "rgba(252,216,84,0.7)");
       });
     }
-    fxc.globalCompositeOperation = "source-over";
+    // 节点文案：独立文字层（每帧清空重绘，光晕永不压字、也不产生拖尾）
+    txc.clearRect(0, 0, W, H);
+    lanes.forEach(function (l) {
+      l.nodes.forEach(function (nd) {
+        if (!nd.cap) return;
+        var k = Math.max(0, Math.min(1, (now - nd.capBorn - 120) / 420));
+        if (k <= 0) return;
+        var y = sy(nd.y);
+        if (y < -20 || y > H + 20) return;
+        var young = now - nd.capBorn < 1400;
+        txc.globalAlpha = k * fade * (nd.lit ? 0.96 : 0.32);
+        txc.fillStyle = young && nd.lit ? GOLD : (nd.lit ? CREAM : DIMTXT);
+        txc.font = "11px ui-monospace, Consolas, monospace";
+        var right = l.x < W * 0.72;
+        txc.textAlign = right ? "left" : "right";
+        txc.fillText(nd.cap, right ? l.x + 13 : l.x - 13, y + 5);
+        txc.textAlign = "left";
+        txc.globalAlpha = 1;
+      });
+    });
   }
   function draw(now) {
     try { draw2(now); } catch (e) { window.__e = (e && e.message) || String(e); }
@@ -777,7 +791,6 @@ document.addEventListener("click", function (ev) {
     shocks.push({ x: lane.x, y: y, t0: now });
   });
 
-  window.__evoDbg = function () { return { lanes: lanes.length, conns: conns.length, beats: beats.length, bi: beatIdx, startedAt: startedAt, camY: Math.round(camY), row: rowIdx, vis: visible }; };
   new IntersectionObserver(function (es) { visible = es[0].isIntersecting; }, { threshold: 0.02 }).observe(hero);
   addEventListener("resize", function () { size(); });
   size();
