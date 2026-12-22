@@ -46,34 +46,45 @@
     return;
   }
 
-  if (choice()) return;             // the visitor already picked a language
-  if (!(path in EN_PAGES)) return;  // localized or unknown pages stay put
-
-  // First visit to a homepage lands on the language-matched evolution intro
-  // (splash) instead; returning visitors and manually chosen pages skip it.
+  // 每个新会话默认先看演进开屏（主页落地）；进入介绍首页后本会话不再弹回。
+  // 拦截必须在 EN_PAGES 早退之前——zh-cn/ 主页不在 EN_PAGES 里，放后面永远够不着。
   var HOME = { '/': true, '/index.html': true, '/zh-cn/': true, '/zh-cn/index.html': true };
   var introSeen = true;
-  try { introSeen = !!localStorage.getItem('banyan.introSeen'); } catch (e) {}
+  try { introSeen = !!sessionStorage.getItem('banyan.intro'); } catch (e) {}
+  if (!introSeen && HOME[path]) {
+    try { sessionStorage.setItem('banyan.intro', '1'); } catch (e) {}
+    // 开屏语言走同一套协商：?lang= > 记住的选择 > 浏览器语言
+    var wantZh = path.indexOf('/zh-cn') === 0;
+    var explicit = /[?&]lang=(zh|en)(?=&|$)/i.exec(location.search);
+    if (explicit) {
+      wantZh = explicit[1].toLowerCase() === 'zh';
+      remember(wantZh ? 'zh' : 'en');
+    } else {
+      var picked = choice();
+      if (picked) wantZh = picked === 'zh';
+      else {
+        var langs0 = navigator.languages && navigator.languages.length
+          ? navigator.languages : [navigator.language || 'en'];
+        wantZh = false;
+        for (var i0 = 0; i0 < langs0.length; i0++) {
+          var tag0 = String(langs0[i0]).toLowerCase();
+          if (/^zh(-|$)/.test(tag0)) { wantZh = true; break; }
+          if (/^en(-|$)/.test(tag0)) { wantZh = false; break; }
+        }
+      }
+    }
+    location.replace((wantZh ? '/zh-cn/' : '/') + 'intro.html' + location.hash);
+    return;
+  }
+
+  if (choice()) return;             // the visitor already picked a language
+  if (!(path in EN_PAGES)) return;  // localized or unknown pages stay put
 
   var langs = navigator.languages && navigator.languages.length
     ? navigator.languages : [navigator.language || 'en'];
   for (var i = 0; i < langs.length; i++) {
     var tag = String(langs[i]).toLowerCase();
-    if (/^zh(-|$)/.test(tag)) {
-      if (!introSeen && HOME[path]) {
-        try { localStorage.setItem('banyan.introSeen', '1'); } catch (e) {}
-        location.replace('/zh-cn/intro.html' + location.hash);
-        return;
-      }
-      redirect(true, EN_PAGES[path]); return;
-    }
-    if (/^en(-|$)/.test(tag)) {
-      if (!introSeen && HOME[path]) {
-        try { localStorage.setItem('banyan.introSeen', '1'); } catch (e) {}
-        location.replace('/intro.html' + location.hash);
-        return;
-      }
-      return;   // first supported preference wins
-    }
+    if (/^zh(-|$)/.test(tag)) { redirect(true, EN_PAGES[path]); return; }
+    if (/^en(-|$)/.test(tag)) return;   // first supported preference wins
   }
 })();
