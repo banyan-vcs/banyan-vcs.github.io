@@ -157,6 +157,8 @@ h1.wordmark i { font-style: normal; color: var(--mark); }
 .hero .hero-hint, .hero .hero-tip, .hero .hero-legend { color: #8f8f98; }
 .hero .hero-hint::after { background: #fcd854; }
 .hero .hero-tip b { color: #fcd854; }
+.hero .hero-tip { opacity: 0.62; font-size: 10.5px; }
+.hero-legend { display: none; }
 .hero .hero-legend { color: #9a99a2; }
 .hero-legend {
   position: absolute; z-index: 2; right: 24px; bottom: 52px;
@@ -306,8 +308,7 @@ body.bye #evo, body.bye #evofx, body.bye .hero-copy, body.bye .nav, body.bye .he
     </div>
   </div>
   <div class="hero-hint">看 Agent 协作如何在画布上生长</div>
-  <div class="hero-legend" id="legend">光点=提交 · 分叉=子项目 · 汇流=协作——以 Android 式 monorepo 为蓝本</div>
-  <div class="hero-tip"><b>点画布</b>——为一个 Agent 分叉新的时间线</div>
+  <div class="hero-tip">点画布可分叉新的时间线</div>
 </header>
 <script src="../assets/theme.js" defer></script>
 <script>
@@ -627,23 +628,23 @@ document.addEventListener("click", function (ev) {
       var pts;
       if (c.kind === "run") {
         pts = [[c.x, c.y1], [c.x, c.y1 + (c.y2 - c.y1) * e]];
-        ctx.strokeStyle = LINEC; ctx.lineWidth = 3.4; ctx.globalAlpha = 0.16 * fade;
+        ctx.strokeStyle = LINEC; ctx.lineWidth = 6; ctx.globalAlpha = 0.22 * fade;
         ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]); ctx.lineTo(pts[1][0], pts[1][1]); ctx.stroke();
-        ctx.globalAlpha = 0.62 * fade; ctx.lineWidth = 1.7;
+        ctx.globalAlpha = 0.74 * fade; ctx.lineWidth = 2.2;
         ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]); ctx.lineTo(pts[1][0], pts[1][1]); ctx.stroke();
         ctx.globalAlpha = fade;
       } else {
         pts = partial(bez(c.x1, c.y1, c.x2, c.y2), e);
-        ctx.strokeStyle = LINEC; ctx.lineWidth = 3.2; ctx.globalAlpha = 0.15 * fade;
+        ctx.strokeStyle = LINEC; ctx.lineWidth = 5.6; ctx.globalAlpha = 0.2 * fade;
         ctx.beginPath(); pts.forEach(function (p, j) { var yy = p[1]; j ? ctx.lineTo(p[0], yy) : ctx.moveTo(p[0], yy); }); ctx.stroke();
-        ctx.globalAlpha = 0.6 * fade; ctx.lineWidth = 1.6;
+        ctx.globalAlpha = 0.7 * fade; ctx.lineWidth = 2.1;
         ctx.beginPath(); pts.forEach(function (p, j) { var yy = p[1]; j ? ctx.lineTo(p[0], yy) : ctx.moveTo(p[0], yy); }); ctx.stroke();
         ctx.globalAlpha = fade;
       }
       // 生长彗头（线还在画时，尖端一颗亮星）
       if (k < 1 && !reduced) {
         var tip = pts[pts.length - 1];
-        bloom(tip[0], sy(tip[1]), 13, "rgba(255,244,214,0.9)", "rgba(252,216,84,0.5)");
+        bloom(tip[0], sy(tip[1]), 22, "rgba(255,246,220,1)", "rgba(252,216,84,0.65)");
       }
     });
     // 节点 + 文案
@@ -653,7 +654,7 @@ document.addEventListener("click", function (ev) {
         if (k <= 0) return;
         var pop = k < 0.7 ? (k / 0.7) * 1.25 : 1.25 - ((k - 0.7) / 0.3) * 0.25;
         var main = nd.kind === "cmt";
-        var r = (main ? 2.3 : 3.4) * pop;
+        var r = (main ? 2.6 : 4.6) * pop;
         var y = nd.y;
         ctx.globalAlpha = k * fade;
         if (main) {
@@ -665,8 +666,8 @@ document.addEventListener("click", function (ev) {
           ctx.beginPath(); ctx.arc(l.x, y, r * 0.55, 0, 6.283); ctx.fill();
           ctx.strokeStyle = GOLD; ctx.globalAlpha = k * fade * 0.85; ctx.lineWidth = 1.1;
           ctx.beginPath(); ctx.arc(l.x, y, r, 0, 6.283); ctx.stroke();
-          var fl = r * (2.6 + 0.5 * Math.sin(now * 0.003 + ni));
-          ctx.globalAlpha = k * fade * 0.5; ctx.lineWidth = 0.9;
+          var fl = r * (3.2 + 0.6 * Math.sin(now * 0.003 + ni));
+          ctx.globalAlpha = k * fade * 0.65; ctx.lineWidth = 1.2;
           ctx.beginPath();
           ctx.moveTo(l.x - fl, y); ctx.lineTo(l.x + fl, y);
           ctx.moveTo(l.x, y - fl); ctx.lineTo(l.x, y + fl);
@@ -703,17 +704,17 @@ document.addEventListener("click", function (ev) {
           var y = sy(nd.y);
           if (y < -30 || y > H + 30) return;
           var boost = nd.lit ? 1 : 0.55;
-          bloom(l.x, y, (nd.lit ? 20 : 13) * wobble,
-            "rgba(255,246,220," + (0.55 * boost * fade).toFixed(3) + ")",
-            "rgba(252,216,84," + (0.30 * boost * fade).toFixed(3) + ")");
+          bloom(l.x, y, (nd.lit ? 34 : 20) * wobble,
+            "rgba(255,246,220," + (0.8 * boost * fade).toFixed(3) + ")",
+            "rgba(252,216,84," + (0.45 * boost * fade).toFixed(3) + ")");
         });
       });
       // 出生冲击波
       shocks = shocks.filter(function (s0) { return now - s0.t0 < 1000; });
       shocks.forEach(function (s0) {
         var p = (now - s0.t0) / 1000; if (p < 0) return;
-        var rr = 6 + p * 44, a = 0.5 * (1 - p);
-        fxc.strokeStyle = "rgba(252,216,84," + a.toFixed(3) + ")"; fxc.lineWidth = 1.6;
+        var rr = 8 + p * 60, a = 0.7 * (1 - p);
+        fxc.strokeStyle = "rgba(252,216,84," + a.toFixed(3) + ")"; fxc.lineWidth = 2;
         fxc.beginPath(); fxc.arc(s0.x, sy(s0.y), rr, 0, 6.283); fxc.stroke();
         fxc.strokeStyle = "rgba(252,246,220," + (a * 0.6).toFixed(3) + ")"; fxc.lineWidth = 1;
         fxc.beginPath(); fxc.arc(s0.x, sy(s0.y), rr * 0.6, 0, 6.283); fxc.stroke();
@@ -723,7 +724,7 @@ document.addEventListener("click", function (ev) {
         var alive = conns.filter(function (c) { return now - c.born > 700; });
         if (alive.length > 2) {
           pulses.push({ lnk: alive[Math.floor(Math.random() * alive.length)], t0: now });
-          nextPulseAt = now + 900 + Math.random() * 900;
+          nextPulseAt = now + 650 + Math.random() * 650;
         }
       }
       pulses = pulses.filter(function (pu) { return now - pu.t0 < 1100; });
@@ -739,7 +740,7 @@ document.addEventListener("click", function (ev) {
           if (acc + lens[j] >= target) { var f2 = (target - acc) / lens[j]; px = pts[j][0] + (pts[j + 1][0] - pts[j][0]) * f2; py = pts[j][1] + (pts[j + 1][1] - pts[j][1]) * f2; break; }
           acc += lens[j]; px = pts[j + 1][0]; py = pts[j + 1][1];
         }
-        bloom(px, sy(py), 12, "rgba(255,250,230,0.95)", "rgba(252,216,84,0.6)");
+        bloom(px, sy(py), 17, "rgba(255,252,238,1)", "rgba(252,216,84,0.7)");
       });
     }
     fxc.globalCompositeOperation = "source-over";
@@ -775,6 +776,7 @@ document.addEventListener("click", function (ev) {
     shocks.push({ x: lane.x, y: y, t0: now });
   });
 
+  window.__evoDbg = function () { return { lanes: lanes.length, conns: conns.length, beats: beats.length, bi: beatIdx, startedAt: startedAt, camY: Math.round(camY), row: rowIdx, vis: visible }; };
   new IntersectionObserver(function (es) { visible = es[0].isIntersecting; }, { threshold: 0.02 }).observe(hero);
   addEventListener("resize", function () { size(); });
   size();
