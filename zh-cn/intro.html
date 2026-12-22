@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="night">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>banyan — 演进开屏</title>
+<link rel="icon" href="../assets/logo.svg" type="image/svg+xml">
+<script>try{localStorage.setItem("banyan.introSeen","1");}catch(e){}</script>
+<style>
+/* ============================================================
+   banyan 首页 · 炫版视觉稿
+   令牌与 banyan-site assets/style.less 同源：
+   白天暖纸 stone + 白日金标记；黑夜暖黑 + 品牌黄控件。
+   ============================================================ */
+:root {
+  --bg: #faf9f6;
+  --bg-soft: #f4f1ea;
+  --card: #ffffff;
+  --ink: #1c1917;
+  --ink-soft: #57534e;
+  --muted: #78716c;
+  --line: #e6e2d8;
+  --line-2: #d6d0c4;
+  --accent: #1c1917;
+  --accent-ink: #000000;
+  --on-accent: #ffffff;
+  --accent-soft: #f0ede4;
+  --mark: #a16207;            /* 白日金：kicker、字距小标、字形、下划线记号 */
+  --ctl: #a16207;             /* 白天控件反馈：ghost 悬停边、焦点环 */
+  --tree: #1c1917;            /* 画布树干 */
+  --tree-soft: #78716c;       /* 次级枝干 */
+  --leaf: #a16207;            /* 叶点 = 白日金 */
+  --ground: #d9d3c5;
+  --shadow: 0 1px 2px rgba(28, 25, 23, 0.05);
+  --shadow-hi: 0 14px 40px rgba(28, 25, 23, 0.12);
+  --grid-dot: rgba(28, 25, 23, 0.06);
+  --mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  color-scheme: light;
+}
+html[data-theme="night"] {
+  --bg: #121210;
+  --bg-soft: #1a1a16;
+  --card: #1c1c18;
+  --ink: #edede8;
+  --ink-soft: #a8a89f;
+  --muted: #8a8a80;
+  --line: #2c2c26;
+  --line-2: #3a3a33;
+  --accent: #fcd854;
+  --accent-ink: #fde17b;
+  --on-accent: #14140f;
+  --accent-soft: #1d1d20;
+  --mark: #a1a1aa;            /* 黑夜记号保持中性——黄只给控件 */
+  --ctl: #fcd854;
+  --tree: #edede8;
+  --tree-soft: #a1a1aa;
+  --leaf: #fcd854;
+  --ground: #2c2c26;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+  --shadow-hi: 0 14px 40px rgba(0, 0, 0, 0.6);
+  --grid-dot: rgba(252, 216, 84, 0.05);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: ui-sans-serif, system-ui, "Segoe UI", "Microsoft YaHei", sans-serif;
+  font-size: 15px; line-height: 1.7;
+  background: var(--bg); color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  transition: background 0.25s ease, color 0.25s ease;
+  overflow-x: hidden;
+}
+code, .mono { font-family: var(--mono); }
+a { color: inherit; text-decoration: none; }
+::selection { background: var(--accent-soft); }
+
+/* ---- 导航 ---- */
+.nav {
+  position: fixed; inset: 0 0 auto 0; z-index: 100;
+  display: flex; align-items: center; gap: 8px;
+  padding: 0 28px; height: 60px;
+  transition: background 0.25s ease, border-color 0.25s ease, backdrop-filter 0.25s ease;
+  border-bottom: 1px solid transparent;
+}
+.nav.scrolled { background: color-mix(in srgb, var(--bg) 82%, transparent); backdrop-filter: blur(10px); border-bottom-color: var(--line); }
+.nav .logo { font-family: var(--mono); font-weight: 700; font-size: 17px; letter-spacing: -0.02em; }
+.nav .logo i { font-style: normal; color: var(--mark); }
+.nav .sp { flex: 1; }
+.nav a.nl { font-size: 13.5px; color: var(--ink-soft); padding: 6px 12px; border-radius: 8px; }
+.nav a.nl:hover { color: var(--ink); background: var(--accent-soft); }
+.lang { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; font-size: 12px; }
+.lang span { padding: 4px 9px; color: var(--muted); cursor: pointer; }
+.lang span.on { background: var(--accent-soft); color: var(--ink); }
+.theme3 {
+  display: inline-flex; align-items: center; gap: 5px; cursor: pointer;
+  border: 1px solid var(--line); border-radius: 8px; padding: 5px 11px;
+  font-size: 12.5px; color: var(--ink-soft); background: none; font-family: inherit;
+}
+.theme3:hover { color: var(--ink); border-color: var(--ctl); }
+.theme3 svg { width: 13px; height: 13px; }
+
+/* ---- Hero ---- */
+.hero { position: relative; min-height: 100vh; display: flex; align-items: center; overflow: hidden; }
+#evo { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: crosshair; }
+#evofx { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.hero-copy {
+  position: relative; z-index: 2; max-width: 660px;
+  padding: 120px 40px 80px 7vw;
+}
+.kicker {
+  font-family: var(--mono); font-size: 12px; letter-spacing: 0.18em;
+  text-transform: uppercase; color: var(--mark); margin: 0 0 18px;
+}
+.kicker::before { content: ""; display: inline-block; width: 22px; height: 1px; background: var(--mark); vertical-align: middle; margin-right: 10px; }
+h1.wordmark {
+  font-family: var(--mono); font-weight: 700; letter-spacing: -0.04em;
+  font-size: clamp(56px, 8.5vw, 108px); line-height: 0.98; margin: 0;
+}
+h1.wordmark i { font-style: normal; color: var(--mark); }
+.hero-slogan { font-size: clamp(19px, 2.2vw, 26px); font-weight: 600; margin: 26px 0 0; letter-spacing: -0.01em; }
+.hero-sub { color: var(--ink-soft); font-size: 15.5px; max-width: 480px; margin: 14px 0 0; }
+.hero-acts { display: flex; gap: 12px; margin-top: 34px; flex-wrap: wrap; }
+.btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 10px 20px; border-radius: 10px; font-size: 14px; font-weight: 600;
+  border: 1px solid transparent; cursor: pointer; font-family: inherit;
+  transition: transform 0.12s ease, box-shadow 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+}
+.btn.primary { background: var(--accent); color: var(--on-accent); }
+.btn.primary:hover { background: var(--accent-ink); transform: translateY(-1px); box-shadow: var(--shadow-hi); }
+.btn.ghost { background: none; color: var(--ink); border-color: var(--line-2); }
+.btn.ghost:hover { border-color: var(--ctl); transform: translateY(-1px); }
+.hero-hint {
+  position: absolute; z-index: 2; left: 7vw; bottom: 26px;
+  font-family: var(--mono); font-size: 11.5px; color: var(--muted);
+  display: flex; align-items: center; gap: 8px;
+}
+.hero-hint::after { content: ""; width: 1px; height: 26px; background: var(--mark); animation: drop 1.8s ease-in-out infinite; transform-origin: top; }
+@keyframes drop { 0% { transform: scaleY(0); } 55% { transform: scaleY(1); } 100% { transform: scaleY(0); transform-origin: bottom; } }
+.hero-tip {
+  position: absolute; z-index: 2; right: 24px; bottom: 26px;
+  font-family: var(--mono); font-size: 11.5px; color: var(--muted);
+}
+.hero-tip b { color: var(--mark); font-weight: 600; }
+/* hero 常黑：星云画布不随主题，文案恒为亮色 */
+.hero { background: #05060a; }
+.hero .kicker, .hero .kicker::before { color: #d9b23c; background: none; }
+.hero .kicker::before { background: #d9b23c; }
+.hero h1.wordmark { color: #f2eee6; }
+.hero h1.wordmark i { color: #fcd854; }
+.hero .hero-slogan { color: #ece7db; }
+.hero .hero-sub { color: #a9a49a; }
+.hero .btn.ghost { color: #f2eee6; border-color: #45454f; }
+.hero .btn.ghost:hover { border-color: #fcd854; }
+.hero .hero-hint, .hero .hero-tip, .hero .hero-legend { color: #8f8f98; }
+.hero .hero-hint::after { background: #fcd854; }
+.hero .hero-tip b { color: #fcd854; }
+.hero .hero-legend { color: #9a99a2; }
+.hero-legend {
+  position: absolute; z-index: 2; right: 24px; bottom: 52px;
+  font-family: var(--mono); font-size: 11.5px; color: var(--ink-soft);
+  opacity: 0;
+}
+
+/* ---- 通用节 ---- */
+section { padding: 110px 7vw 0; max-width: 1240px; margin: 0 auto; }
+.sec-kicker { font-family: var(--mono); font-size: 12px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--mark); margin: 0 0 14px; }
+.sec-title { font-size: clamp(26px, 3.2vw, 38px); font-weight: 700; letter-spacing: -0.02em; margin: 0; line-height: 1.2; }
+.sec-sub { color: var(--ink-soft); max-width: 560px; margin: 12px 0 0; }
+.rv { opacity: 0; transform: translateY(20px); transition: opacity 0.7s ease, transform 0.7s ease; }
+.rv.in { opacity: 1; transform: none; }
+
+/* 三个老问题 */
+.probs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 44px; }
+.prob {
+  background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+  padding: 26px 24px 24px; box-shadow: var(--shadow);
+  transition: transform 0.15s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+.prob:hover { transform: translateY(-3px); box-shadow: var(--shadow-hi); border-color: var(--line-2); }
+.prob .no { font-family: var(--mono); font-size: 12px; color: var(--mark); }
+.prob h3 { font-size: 17px; margin: 12px 0 8px; letter-spacing: -0.01em; }
+.prob p { font-size: 13.5px; color: var(--ink-soft); margin: 0; }
+
+/* 终端演示 */
+.demo { margin-top: 60px; display: grid; grid-template-columns: 1.25fr 1fr; gap: 40px; align-items: center; }
+.term {
+  background: var(--card); border: 1px solid var(--line-2); border-radius: 14px;
+  box-shadow: var(--shadow-hi); overflow: hidden;
+}
+.term-bar { display: flex; align-items: center; gap: 7px; padding: 11px 14px; border-bottom: 1px solid var(--line); background: var(--bg-soft); }
+.term-bar i { width: 10px; height: 10px; border-radius: 999px; background: var(--line-2); }
+.term-bar .tt { margin-left: 8px; font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
+.term-body { padding: 18px 18px 22px; font-family: var(--mono); font-size: 13px; line-height: 1.9; min-height: 240px; }
+.term-body .ln { white-space: pre-wrap; word-break: break-all; }
+.term-body .pr { color: var(--mark); }
+.term-body .dim { color: var(--muted); }
+.term-body .out { color: var(--ink-soft); }
+.term-body .ok { color: var(--ink); font-weight: 600; }
+.caret { display: inline-block; width: 7px; height: 15px; background: var(--mark); vertical-align: -2px; animation: blink 1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+.demo-note h3 { font-size: 20px; margin: 0 0 10px; letter-spacing: -0.01em; }
+.demo-note p { color: var(--ink-soft); font-size: 14px; margin: 0 0 14px; }
+.demo-note .pin { font-family: var(--mono); font-size: 12.5px; color: var(--mark); border-top: 1px solid var(--line); padding-top: 14px; }
+
+/* 三支柱 */
+.pillars { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 44px; }
+.pillar { border: 1px solid var(--line); border-radius: 16px; padding: 26px 24px; background: var(--bg-soft); position: relative; overflow: hidden; }
+.pillar::before { content: ""; position: absolute; inset: 0; background-image: radial-gradient(var(--grid-dot) 1px, transparent 1px); background-size: 18px 18px; pointer-events: none; }
+.pillar > * { position: relative; }
+.pillar .glyph { width: 40px; height: 40px; border-radius: 12px; background: var(--accent-soft); display: flex; align-items: center; justify-content: center; margin-bottom: 16px; }
+.pillar .glyph svg { width: 22px; height: 22px; color: var(--mark); }
+.pillar h3 { font-size: 16.5px; margin: 0 0 8px; }
+.pillar p { font-size: 13.5px; color: var(--ink-soft); margin: 0; }
+
+/* 数字带 */
+.stats-band {
+  margin-top: 110px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+  background: var(--bg-soft);
+  padding: 0;
+}
+.stats-in { max-width: 1240px; margin: 0 auto; padding: 34px 7vw; display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+.stat .v { font-family: var(--mono); font-size: clamp(26px, 3vw, 38px); font-weight: 700; letter-spacing: -0.02em; }
+.stat .v::after { content: ""; display: block; width: 26px; height: 2px; background: var(--mark); margin-top: 8px; }
+.stat .k { font-size: 12.5px; color: var(--muted); margin-top: 10px; }
+.band-note { font-family: var(--mono); font-size: 11px; color: var(--muted); margin-top: 26px; }
+
+/* 能力 grid */
+.feat { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 44px; }
+.fcard { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 22px 22px 20px; box-shadow: var(--shadow); transition: transform 0.15s ease, box-shadow 0.2s ease; }
+.fcard:hover { transform: translateY(-3px); box-shadow: var(--shadow-hi); }
+.fcard .ft { font-family: var(--mono); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--mark); }
+.fcard h3 { font-size: 15.5px; margin: 8px 0 6px; }
+.fcard p { font-size: 13px; color: var(--ink-soft); margin: 0; }
+
+/* 结尾 CTA + 页脚 */
+.final { text-align: center; padding-bottom: 40px; }
+.final .sec-title { margin-bottom: 12px; }
+.final p { color: var(--ink-soft); max-width: 480px; margin: 0 auto 30px; }
+.final .hero-acts { justify-content: center; margin-top: 0; }
+footer { border-top: 1px solid var(--line); margin-top: 90px; }
+.foot-in { max-width: 1240px; margin: 0 auto; padding: 30px 7vw; display: flex; align-items: center; gap: 18px; font-size: 13px; color: var(--muted); flex-wrap: wrap; }
+.foot-in .logo { font-family: var(--mono); font-weight: 700; }
+.foot-in .logo i { font-style: normal; color: var(--mark); }
+.foot-in .sp { flex: 1; }
+.foot-in a:hover { color: var(--ink); }
+
+@media (max-width: 960px) {
+  .probs, .pillars, .feat { grid-template-columns: 1fr; }
+  .demo { grid-template-columns: 1fr; }
+  .stats-in { grid-template-columns: repeat(2, 1fr); }
+  .hero-copy { padding: 110px 24px 80px; }
+  .hero-hint { left: 24px; }
+  #evo { opacity: 0.5; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rv { transition: none; opacity: 1; transform: none; }
+  .hero-hint::after, .caret { animation: none; }
+  * { scroll-behavior: auto; }
+}
+
+/* 开屏页覆写：整页常黑，隐藏未用组件 */
+html, body { background: #05060a; }
+/* 中文/英文大标题在窄栏的断行优化 */
+.hero h1.wordmark { font-size: clamp(40px, 5.4vw, 72px); line-height: 1.15; }
+.nav .theme-toggle, .lang { display: none; }
+main, footer.site { display: none; }
+
+/* 入场编排：kicker→标题→副文→CTA 级联滑升（expo-out） */
+.hero-copy > * { opacity: 0; transform: translateY(16px); animation: introrise 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+.hero-copy .kicker { animation-delay: 0.12s; }
+.hero h1.wordmark { animation-delay: 0.26s; }
+.hero .hero-slogan { animation-delay: 0.5s; }
+.hero .hero-sub { animation-delay: 0.64s; }
+.hero .hero-acts { animation-delay: 0.82s; }
+.hero .hero-hint, .hero .hero-tip, .hero .hero-legend { opacity: 0; animation: introrise 0.9s cubic-bezier(0.16, 1, 0.3, 1) 1.3s forwards; }
+@keyframes introrise { to { opacity: 1; transform: none; } }
+/* 内链离场：画布与文案先淡出再导航 */
+body.bye #evo, body.bye #evofx, body.bye .hero-copy, body.bye .nav, body.bye .hero-hint, body.bye .hero-tip, body.bye .hero-legend { opacity: 0 !important; transition: opacity 0.28s ease; }
+@media (prefers-reduced-motion: reduce) { .hero-copy > *, .hero .hero-hint, .hero .hero-tip, .hero .hero-legend { animation: none; opacity: 1; transform: none; } }
+</style>
+</head>
+<body>
+<nav class="nav" id="nav">
+  <a class="brand" href="../index.html"><svg class="mark" viewBox="0 0 32 32" width="24" height="24" style="vertical-align:-6px" aria-hidden="true"><circle cx="16" cy="8" r="3" fill="var(--mark,#a16207)"/><path d="M16 11v5.5M16 16.5c0 4-4.5 4-6.5 8M16 16.5c0 4 4.5 4 6.5 8M16 16.5V24" stroke="currentColor" stroke-width="1.9" fill="none" stroke-linecap="round"/><circle cx="9.5" cy="24.5" r="1.9" fill="currentColor"/><circle cx="16" cy="24.5" r="1.9" fill="currentColor"/><circle cx="22.5" cy="24.5" r="1.9" fill="currentColor"/></svg><span class="mono" style="font-weight:700;margin-left:8px">banyan<i style="font-style:normal;color:#fcd854">°</i></span></a>
+  <span class="sp"></span>
+  <a class="nl" href="../index.html">进入介绍首页</a>
+  <a class="nl" href="../docs.html">文档</a>
+  <a class="nl" href="../intro.html" lang="en">EN</a>
+  <a class="nl" href="#" onclick="try{localStorage.removeItem('banyan.introSeen')}catch(e){}" style="opacity:.7">跳过开屏</a>
+</nav>
+<header class="hero" id="hero">
+  <canvas id="evo"></canvas>
+  <canvas id="evofx" aria-hidden="true"></canvas>
+  <div class="hero-copy">
+    <p class="kicker">GIT 兼容的分布式版本控制服务端</p>
+    <h1 class="wordmark">一个提交，<br>一片星系。</h1>
+    <p class="hero-slogan">banyan — 每个目录都有自己的历史</p>
+    <p class="hero-sub">客户端还是标准 git，服务端换了内核：任何子目录都是完整仓库，权限以目录为界，写者互不排队。</p>
+    <div class="hero-acts">
+      <a class="btn primary" href="../index.html">进入介绍首页</a>
+      <a class="btn ghost" href="https://github.com/banyan-vcs/banyan#quick-start" target="_blank" rel="noopener">快速开始</a>
+      <a class="btn ghost" href="https://github.com/banyan-vcs/banyan" target="_blank" rel="noopener">GitHub</a>
+    </div>
+  </div>
+  <div class="hero-hint">看一个 monorepo 如何展开成星系</div>
+  <div class="hero-legend" id="legend">光点=提交 · 分叉=子项目 · 汇流=协作——以 Android 式 monorepo 为蓝本</div>
+  <div class="hero-tip"><b>点画布</b>——从一个时间线分叉出新子项目</div>
+</header>
+<script src="../assets/theme.js" defer></script>
+<script>
+/* 导航滚动态 */
+addEventListener("scroll", function () {
+  document.getElementById("nav").classList.toggle("scrolled", scrollY > 24);
+}, { passive: true });
+/* 内链离场：淡出后再导航 */
+document.addEventListener("click", function (ev) {
+  var a = ev.target.closest ? ev.target.closest("a") : null;
+  if (!a || !a.getAttribute("href")) return;
+  var h = a.getAttribute("href");
+  if (h.charAt(0) === "#" || h.indexOf("http") === 0 || h.indexOf("javascript") === 0) return;
+  ev.preventDefault();
+  document.body.classList.add("bye");
+  setTimeout(function () { location.href = a.href; }, 300);
+});
+/* ---------- 演进画布 v2：星际航行版——星云底、恒星光点、光轨线条、向下分裂演进 ---------- */
+(function () {
+  var cv = document.getElementById("evo"), ctx = cv.getContext("2d");
+  var fx = document.getElementById("evofx"), fxc = fx.getContext("2d");
+  var hero = document.getElementById("hero");
+  var reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var W = 0, H = 0, dpr = 1;
+  var neb = null, stars = [], visible = true;
+
+  var STEP = 74, ROW0 = 140;
+  var lanes = [], laneByLabel = {}, conns = [];
+  var beats = [], beatIdx = 0, startedAt = null, rowIdx = 0;
+  var camY = 0, prevCamY = 0, camVel = 0, fade = 1, holdUntil = null;
+  var slotUse = [];
+  var spareLabels = ["tools/", "vendor/", "tests/", "libcore/", "apps/tv"];
+  var SLOTS = 11, NET_BAND_L = 0.40, NET_BAND_R = 0.94;
+  var NEB = ["30,38,96", "46,26,80", "15,62,78", "70,42,18", "52,30,88"];
+  var GOLD = "#fcd854", CREAM = "#f5f0e2", DIMTXT = "rgba(152,150,142,0.36)";
+  var LINEC = "rgba(206,202,190,0.55)";
+  var shocks = [], pulses = [], nextPulseAt = 0;
+
+  function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+  function size() {
+    dpr = Math.min(2, devicePixelRatio || 1);
+    W = hero.clientWidth; H = hero.clientHeight;
+    cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    fx.width = W * dpr; fx.height = H * dpr; fxc.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ROW0 = Math.max(120, H * 0.16);
+    buildNebula();
+    buildStars();
+    buildDust();
+    resetWorld(performance.now());
+    if (reduced) { startedAt = -1e9; draw(performance.now()); }
+  }
+
+  function buildNebula() {
+    var OW = Math.round(W * 1.3), OH = Math.round(H * 1.3);
+    neb = document.createElement("canvas"); neb.width = OW; neb.height = OH;
+    var nc = neb.getContext("2d");
+    nc.fillStyle = "#04050a"; nc.fillRect(0, 0, OW, OH);
+    var r = mulberry32(20261221);
+    // 星云斑：双层（大而淡 + 小而亮）
+    for (var i = 0; i < 6; i++) {
+      var x = r() * OW, y = r() * OH * 0.9, rad = 220 + r() * 320;
+      var c = NEB[i % NEB.length];
+      var g = nc.createRadialGradient(x, y, 0, x, y, rad);
+      g.addColorStop(0, "rgba(" + c + ",0.62)"); g.addColorStop(1, "rgba(" + c + ",0)");
+      nc.fillStyle = g; nc.fillRect(0, 0, W, H);
+      var g2 = nc.createRadialGradient(x, y, 0, x, y, rad * 0.42);
+      g2.addColorStop(0, "rgba(" + c + ",0.34)"); g2.addColorStop(1, "rgba(" + c + ",0)");
+      nc.fillStyle = g2; nc.fillRect(0, 0, W, H);
+    }
+    // 银河带：斜向亮带
+    nc.save();
+    nc.translate(W * 0.6, H * 0.45); nc.rotate(-0.5); nc.scale(1, 0.32);
+    var band = nc.createRadialGradient(0, 0, 0, 0, 0, Math.max(W, H) * 0.9);
+    band.addColorStop(0, "rgba(120,110,160,0.20)");
+    band.addColorStop(0.55, "rgba(90,84,130,0.10)");
+    band.addColorStop(1, "rgba(90,84,130,0)");
+    nc.fillStyle = band; nc.fillRect(-W, -H, W * 2, H * 2);
+    nc.restore();
+    // 几颗亮星（带光晕）
+    for (var s = 0; s < 5; s++) {
+      var sx = r() * OW, sy = r() * OH, warm = r() < 0.5;
+      var sg = nc.createRadialGradient(sx, sy, 0, sx, sy, 12);
+      sg.addColorStop(0, warm ? "rgba(252,216,132,0.9)" : "rgba(214,228,252,0.85)");
+      sg.addColorStop(0.25, warm ? "rgba(252,216,132,0.28)" : "rgba(214,228,252,0.24)");
+      sg.addColorStop(1, "rgba(252,216,132,0)");
+      nc.fillStyle = sg; nc.beginPath(); nc.arc(sx, sy, 12, 0, 6.283); nc.fill();
+    }
+    // 暗角
+    var vg = nc.createRadialGradient(OW / 2, OH / 2, OH * 0.3, OW / 2, OH / 2, OH);
+    vg.addColorStop(0, "rgba(4,5,10,0)"); vg.addColorStop(1, "rgba(1,2,5,0.88)");
+    nc.fillStyle = vg; nc.fillRect(0, 0, W, H);
+  }
+  var dust = [];
+  function buildDust() {
+    dust = [];
+    var r = mulberry32(77701);
+    for (var i = 0; i < 9; i++) dust.push({ x: r() * W, y: r() * (H + 40), r: 14 + r() * 18, ph: r() * 6.283 });
+  }
+  function buildStars() {
+    stars = [];
+    var r = mulberry32(99173);
+    // 三层深度星场：视差随层递增（远 0.16 / 中 0.42 / 近 1）
+    for (var i = 0; i < 150; i++) stars.push({ x: r() * W, y: r() * (H + 16), r: 0.5 + r() * 1.2, ph: r() * 6.283, sp: 0.4 + r() * 1.2, par: [0.16, 0.42, 1][i % 3] });
+  }
+
+  function slotX(i) { var l = W * NET_BAND_L, w = W * NET_BAND_R - l; return l + i * (w / (SLOTS - 1)); }
+  function freeSlotNear(pref) {
+    for (var d = 0; d < SLOTS; d++) {
+      var a = pref - d, b = pref + d;
+      if (a >= 0 && a < SLOTS && !slotUse[a]) return a;
+      if (b >= 0 && b < SLOTS && !slotUse[b]) return b;
+    }
+    return pref;
+  }
+  function nodeY() { return ROW0 + (++rowIdx) * STEP; }
+
+  function mkLane(label, slot, parent, now) {
+    var lane = {
+      label: label, slot: slot, x: slotX(slot),
+      startY: parent ? parent.lastY : ROW0, lastY: parent ? parent.lastY : ROW0,
+      active: true, childN: 0, nodes: [],
+    };
+    lanes.push(lane); laneByLabel[label] = lane; slotUse[slot] = lane;
+    if (parent) {
+      parent.childN++;
+      parent.nodes.forEach(function (n) { n.lit = false; });
+    }
+    return lane;
+  }
+
+  function buildScript() {
+    var S = [];
+    S.push({ t: 0.2, op: "root" });
+    function fork(t, p, label) { S.push({ t: t, op: "fork", p: p, label: label }); }
+    function cmt(t, l) { S.push({ t: t, op: "cmt", l: l }); }
+    function mg(t, from, to, label) { S.push({ t: t, op: "merge", from: from, to: to, label: label }); }
+    fork(1.1, "monorepo", "framework/");
+    fork(1.9, "monorepo", "packages/");
+    cmt(2.5, "framework/");
+    fork(3.1, "framework/", "framework/base");
+    cmt(3.7, "packages/");
+    fork(4.1, "packages/", "packages/apps");
+    cmt(4.7, "framework/base");
+    fork(5.3, "framework/", "build/");
+    mg(6.0, "packages/apps", "framework/base", "协作 · apps 对齐 base");
+    cmt(6.6, "build/");
+    fork(7.2, "framework/base", "ART");
+    cmt(7.8, "packages/apps");
+    fork(8.4, "packages/apps", "Calculator");
+    cmt(9.0, "ART");
+    cmt(9.6, "Calculator");
+    mg(10.3, "ART", "framework/", "协作 · ART 合回 framework");
+    cmt(11.0, "framework/");
+    fork(11.6, "packages/", "docs/");
+    cmt(12.2, "docs/");
+    cmt(12.8, "build/");
+    mg(13.5, "Calculator", "packages/apps", "协作 · Calculator 合入");
+    cmt(14.2, "packages/apps");
+    cmt(14.8, "framework/");
+    fork(15.4, "docs/", "i18n/");
+    cmt(16.0, "i18n/");
+    cmt(16.6, "packages/");
+    cmt(17.2, "framework/base");
+    mg(17.9, "i18n", "docs/", "协作 · i18n 合回 docs");
+    cmt(18.6, "docs/");
+    cmt(19.2, "framework/");
+    cmt(19.9, "packages/apps");
+    cmt(20.6, "build/");
+    cmt(21.3, "framework/base");
+    cmt(22.0, "docs/");
+    return S;
+  }
+
+  function resetWorld(now) {
+    lanes = []; laneByLabel = {}; conns = [];
+    rowIdx = 0; slotUse = []; beatIdx = 0;
+    beats = buildScript();
+    startedAt = now; fade = 1; holdUntil = null; camY = 0; prevCamY = 0;
+    shocks = []; pulses = []; nextPulseAt = now + 1500;
+    spareLabels = ["tools/", "vendor/", "tests/", "libcore/", "apps/tv"];
+    fxc.clearRect(0, 0, W, H);
+  }
+
+  function execBeat(b, now) {
+    if (b.op === "root") {
+      var lane = mkLane("monorepo", Math.floor(SLOTS / 2), null, now);
+      lane.lastY = nodeY();
+      lane.nodes.push({ y: lane.lastY, kind: "root", cap: "monorepo · 初始提交", capBorn: now, lit: true });
+      shocks.push({ x: lane.x, y: lane.lastY, t0: now });
+      return;
+    }
+    if (b.op === "fork") {
+      var p = laneByLabel[b.p]; if (!p) return;
+      var pref = p.slot + (p.childN % 2 === 0 ? 1 : -1) * (1 + Math.floor(p.childN / 2));
+      var slot = freeSlotNear(pref);
+      var y = nodeY();
+      var lane = mkLane(b.label, slot, p, now);
+      lane.lastY = y;
+      lane.nodes.push({ y: y, kind: "fork", cap: b.label, capBorn: now, lit: true });
+      conns.push({ kind: "fork", x1: p.x, y1: p.lastY, x2: lane.x, y2: y, born: now });
+      shocks.push({ x: lane.x, y: y, t0: now });
+      return;
+    }
+    if (b.op === "cmt") {
+      var l = laneByLabel[b.l]; if (!l || !l.active) return;
+      var y = nodeY();
+      conns.push({ kind: "run", x: l.x, y1: l.lastY, y2: y, born: now });
+      l.lastY = y; l.nodes.push({ y: y, kind: "cmt", capBorn: now, lit: false });
+      return;
+    }
+    if (b.op === "merge") {
+      var to = laneByLabel[b.to], from = laneByLabel[b.from];
+      if (!to || !from) return;
+      var y = nodeY();
+      conns.push({ kind: "run", x: to.x, y1: to.lastY, y2: y, born: now });
+      conns.push({ kind: "merge", x1: from.x, y1: from.lastY, x2: to.x, y2: y, born: now + 90 });
+      from.nodes.forEach(function (n) { n.lit = false; });
+      to.nodes.forEach(function (n) { n.lit = false; });
+      from.active = false;
+      to.lastY = y;
+      to.nodes.push({ y: y, kind: "merge", cap: b.label, capBorn: now, lit: true });
+      shocks.push({ x: to.x, y: y, t0: now + 200 });
+    }
+  }
+
+  function bez(x1, y1, x2, y2) {
+    // 圆滑 S 曲线：两端切线水平，泳道转折无肘角
+    var c1y = y1 + (y2 - y1) * 0.44, c2y = y2 - (y2 - y1) * 0.44, pts = [];
+    for (var i = 0; i <= 16; i++) {
+      var t = i / 16, u = 1 - t;
+      pts.push([u * u * u * x1 + 3 * u * u * t * x1 + 3 * u * t * t * x2 + t * t * t * x2,
+                u * u * u * y1 + 3 * u * u * t * c1y + 3 * u * t * t * c2y + t * t * t * y2]);
+    }
+    return pts;
+  }
+  function partial(pts, k) {
+    var n = pts.length; if (k >= 1) return pts;
+    var m = Math.max(1, Math.round((n - 1) * k));
+    var out = pts.slice(0, m + 1);
+    if (m < n - 1) {
+      var f = (n - 1) * k - m;
+      out.push([pts[m][0] + (pts[m + 1][0] - pts[m][0]) * f, pts[m][1] + (pts[m + 1][1] - pts[m][1]) * f]);
+    }
+    return out;
+  }
+  function sy(y) { return y - camY; }
+
+  function bloom(x, y, r, core, mid) {
+    var g = fxc.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, core);
+    g.addColorStop(0.28, mid);
+    g.addColorStop(1, "rgba(252,216,84,0)");
+    fxc.fillStyle = g;
+    fxc.beginPath(); fxc.arc(x, y, r, 0, 6.283); fxc.fill();
+  }
+
+  function draw2(now) {
+    if (startedAt === null) startedAt = now;
+    var t = (now - startedAt) / 1000;
+    while (beatIdx < beats.length && t >= beats[beatIdx].t) execBeat(beats[beatIdx++], now);
+    var frontier = ROW0 + rowIdx * STEP;
+    var camTarget = Math.max(0, frontier - H * 0.64);
+    prevCamY = camY;
+    // 弹簧相机：加速—滑行—减速，代替恒速趋近
+    if (reduced) { camY = camTarget; }
+    else {
+      camVel = (camVel + (camTarget - camY) * 0.045) * 0.8;
+      if (camVel > 42) camVel = 42; if (camVel < -42) camVel = -42;
+      camY += camVel;
+    }
+    var vel = Math.abs(camVel);
+    if (beatIdx >= beats.length) {
+      if (holdUntil === null) holdUntil = now + 5200;
+      if (now > holdUntil) { fade -= 0.022; if (fade <= 0) { resetWorld(now); } }
+    }
+
+    // ---- 底层：星云 + 星点 + 图结构 ----
+    ctx.clearRect(0, 0, W, H);
+    var dx = reduced ? 0 : Math.sin(now * 0.00005) * 6;
+    ctx.drawImage(neb, -W * 0.15 - dx, -H * 0.15 - camY * 0.1);
+    // 星点：相机移动时拉成速度线（星际航行感）
+    var streak = Math.min(20, vel * 2.2);
+    var span = H + 16;
+    for (var i = 0; i < stars.length; i++) {
+      var st = stars[i];
+      var yy = ((st.y - camY * st.par) % span + span) % span - 8;
+      var a = reduced ? 0.5 : 0.26 + 0.42 * (0.5 + 0.5 * Math.sin(now * 0.001 * st.sp + st.ph));
+      ctx.globalAlpha = a * (st.par === 1 ? 1 : 0.8); ctx.strokeStyle = "#d8d5cc"; ctx.fillStyle = "#d8d5cc";
+      ctx.lineWidth = st.r;
+      if (streak > 2.5) {
+        var sl = streak * st.par;
+        ctx.beginPath(); ctx.moveTo(st.x, yy - sl); ctx.lineTo(st.x, yy + sl * 0.3); ctx.stroke();
+      } else {
+        ctx.beginPath(); ctx.arc(st.x, yy, st.r, 0, 6.283); ctx.fill();
+      }
+    }
+    // 近景尘埃：大而极淡，视差略快于世界（最前深度层）
+    for (var d = 0; d < dust.length; d++) {
+      var du = dust[d];
+      var yy2 = ((du.y - camY * 1.18) % (H + 40) + (H + 40)) % (H + 40) - 20;
+      var xx2 = du.x + Math.sin(now * 0.0002 + du.ph) * 14;
+      ctx.globalAlpha = 0.05; ctx.fillStyle = "#cfcabc";
+      ctx.beginPath(); ctx.arc(xx2, yy2, du.r, 0, 6.283); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    // ---- 世界层：图结构 ----
+    ctx.save();
+    ctx.translate(0, -camY);
+    ctx.globalAlpha = Math.max(0, fade);
+    conns.forEach(function (c) {
+      var k = Math.max(0, Math.min(1, (now - c.born) / 520));
+      if (k <= 0) return;
+      var e = 1 - Math.pow(1 - k, 2);
+      ctx.lineCap = "round";
+      var pts;
+      if (c.kind === "run") {
+        pts = [[c.x, c.y1], [c.x, c.y1 + (c.y2 - c.y1) * e]];
+        ctx.strokeStyle = LINEC; ctx.lineWidth = 3.4; ctx.globalAlpha = 0.16 * fade;
+        ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]); ctx.lineTo(pts[1][0], pts[1][1]); ctx.stroke();
+        ctx.globalAlpha = 0.62 * fade; ctx.lineWidth = 1.7;
+        ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]); ctx.lineTo(pts[1][0], pts[1][1]); ctx.stroke();
+        ctx.globalAlpha = fade;
+      } else {
+        pts = partial(bez(c.x1, c.y1, c.x2, c.y2), e);
+        ctx.strokeStyle = LINEC; ctx.lineWidth = 3.2; ctx.globalAlpha = 0.15 * fade;
+        ctx.beginPath(); pts.forEach(function (p, j) { var yy = p[1]; j ? ctx.lineTo(p[0], yy) : ctx.moveTo(p[0], yy); }); ctx.stroke();
+        ctx.globalAlpha = 0.6 * fade; ctx.lineWidth = 1.6;
+        ctx.beginPath(); pts.forEach(function (p, j) { var yy = p[1]; j ? ctx.lineTo(p[0], yy) : ctx.moveTo(p[0], yy); }); ctx.stroke();
+        ctx.globalAlpha = fade;
+      }
+      // 生长彗头（线还在画时，尖端一颗亮星）
+      if (k < 1 && !reduced) {
+        var tip = pts[pts.length - 1];
+        bloom(tip[0], sy(tip[1]), 13, "rgba(255,244,214,0.9)", "rgba(252,216,84,0.5)");
+      }
+    });
+    // 节点 + 文案
+    lanes.forEach(function (l) {
+      l.nodes.forEach(function (nd, ni) {
+        var k = Math.max(0, Math.min(1, (now - nd.capBorn - 120) / 420));
+        if (k <= 0) return;
+        var pop = k < 0.7 ? (k / 0.7) * 1.25 : 1.25 - ((k - 0.7) / 0.3) * 0.25;
+        var main = nd.kind === "cmt";
+        var r = (main ? 2.3 : 3.4) * pop;
+        var y = nd.y;
+        ctx.globalAlpha = k * fade;
+        if (main) {
+          ctx.fillStyle = "#c6c1b3";
+          ctx.beginPath(); ctx.arc(l.x, y, r, 0, 6.283); ctx.fill();
+        } else {
+          // 恒星化：亮芯 + 金环 + 十字光芒
+          ctx.fillStyle = "#fff8e0";
+          ctx.beginPath(); ctx.arc(l.x, y, r * 0.55, 0, 6.283); ctx.fill();
+          ctx.strokeStyle = GOLD; ctx.globalAlpha = k * fade * 0.85; ctx.lineWidth = 1.1;
+          ctx.beginPath(); ctx.arc(l.x, y, r, 0, 6.283); ctx.stroke();
+          var fl = r * (2.6 + 0.5 * Math.sin(now * 0.003 + ni));
+          ctx.globalAlpha = k * fade * 0.5; ctx.lineWidth = 0.9;
+          ctx.beginPath();
+          ctx.moveTo(l.x - fl, y); ctx.lineTo(l.x + fl, y);
+          ctx.moveTo(l.x, y - fl); ctx.lineTo(l.x, y + fl);
+          ctx.stroke();
+        }
+        // 文案：新光点高亮，产生子节点后变暗
+        if (nd.cap) {
+          var young = now - nd.capBorn < 1400;
+          ctx.globalAlpha = k * fade * (nd.lit ? 0.96 : 0.32);
+          ctx.fillStyle = young && nd.lit ? GOLD : (nd.lit ? CREAM : DIMTXT);
+          ctx.font = "11px ui-monospace, Consolas, monospace";
+          var right = l.x < W * 0.72;
+          ctx.textAlign = right ? "left" : "right";
+          ctx.fillText(nd.cap, right ? l.x + 11 : l.x - 11, y + 4);
+          ctx.textAlign = "left";
+        }
+        ctx.globalAlpha = 1;
+      });
+    });
+    ctx.restore();
+
+    // ---- FX 层：光晕拖尾（lighter 混合，逐帧 destination-out 淡出） ----
+    fxc.globalCompositeOperation = "destination-out";
+    fxc.fillStyle = "rgba(0,0,0,0.14)";
+    fxc.fillRect(0, 0, W, H);
+    fxc.globalCompositeOperation = "lighter";
+    if (fade > 0.05 && !reduced) {
+      var wobble = 0.85 + 0.15 * Math.sin(now * 0.004);
+      lanes.forEach(function (l) {
+        l.nodes.forEach(function (nd) {
+          if (nd.kind === "cmt") return;
+          var age = now - nd.capBorn;
+          if (age > 60000) return;
+          var y = sy(nd.y);
+          if (y < -30 || y > H + 30) return;
+          var boost = nd.lit ? 1 : 0.55;
+          bloom(l.x, y, (nd.lit ? 20 : 13) * wobble,
+            "rgba(255,246,220," + (0.55 * boost * fade).toFixed(3) + ")",
+            "rgba(252,216,84," + (0.30 * boost * fade).toFixed(3) + ")");
+        });
+      });
+      // 出生冲击波
+      shocks = shocks.filter(function (s0) { return now - s0.t0 < 1000; });
+      shocks.forEach(function (s0) {
+        var p = (now - s0.t0) / 1000; if (p < 0) return;
+        var rr = 6 + p * 44, a = 0.5 * (1 - p);
+        fxc.strokeStyle = "rgba(252,216,84," + a.toFixed(3) + ")"; fxc.lineWidth = 1.6;
+        fxc.beginPath(); fxc.arc(s0.x, sy(s0.y), rr, 0, 6.283); fxc.stroke();
+        fxc.strokeStyle = "rgba(252,246,220," + (a * 0.6).toFixed(3) + ")"; fxc.lineWidth = 1;
+        fxc.beginPath(); fxc.arc(s0.x, sy(s0.y), rr * 0.6, 0, 6.283); fxc.stroke();
+      });
+      // 数据脉冲：光点带彗尾沿连线游走
+      if (now > nextPulseAt) {
+        var alive = conns.filter(function (c) { return now - c.born > 700; });
+        if (alive.length > 2) {
+          pulses.push({ lnk: alive[Math.floor(Math.random() * alive.length)], t0: now });
+          nextPulseAt = now + 900 + Math.random() * 900;
+        }
+      }
+      pulses = pulses.filter(function (pu) { return now - pu.t0 < 1100; });
+      pulses.forEach(function (pu) {
+        var p = (now - pu.t0) / 1100;
+        var pts = pu.lnk.kind === "run"
+          ? [[pu.lnk.x, pu.lnk.y1], [pu.lnk.x, pu.lnk.y2]]
+          : bez(pu.lnk.x1, pu.lnk.y1, pu.lnk.x2, pu.lnk.y2);
+        var segs = 0, lens = [];
+        for (var i = 0; i < pts.length - 1; i++) { var dd = Math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]); lens.push(dd); segs += dd; }
+        var target = segs * p, acc = 0, px = pts[0][0], py = pts[0][1];
+        for (var j = 0; j < lens.length; j++) {
+          if (acc + lens[j] >= target) { var f2 = (target - acc) / lens[j]; px = pts[j][0] + (pts[j + 1][0] - pts[j][0]) * f2; py = pts[j][1] + (pts[j + 1][1] - pts[j][1]) * f2; break; }
+          acc += lens[j]; px = pts[j + 1][0]; py = pts[j + 1][1];
+        }
+        bloom(px, sy(py), 12, "rgba(255,250,230,0.95)", "rgba(252,216,84,0.6)");
+      });
+    }
+    fxc.globalCompositeOperation = "source-over";
+  }
+  function draw(now) {
+    try { draw2(now); } catch (e) { window.__e = (e && e.message) || String(e); }
+    if (!reduced) schedule();
+  }
+  function schedule() { setTimeout(function () { draw(performance.now()); }, 16); }
+
+  // 点画布：从最近的时间线分叉出新子项目
+  var spawnN = 0;
+  cv.addEventListener("click", function (ev) {
+    var rect = cv.getBoundingClientRect();
+    var mx = ev.clientX - rect.left, my = ev.clientY - rect.top + camY;
+    var p = null, bd = 1e9;
+    lanes.forEach(function (l) {
+      if (!l.active) return;
+      var d = Math.abs(l.x - mx) + Math.max(0, l.lastY - my) * 0.4;
+      if (d < bd) { bd = d; p = l; }
+    });
+    if (!p) return;
+    var pref = p.slot + (p.childN % 2 === 0 ? 1 : -1);
+    var slot = freeSlotNear(pref);
+    var y = nodeY();
+    var label = spareLabels.length ? spareLabels.shift() : "fork-" + (spawnN + 1);
+    spawnN++;
+    var now = performance.now();
+    var lane = mkLane(label, slot, p, now);
+    lane.lastY = y;
+    lane.nodes.push({ y: y, kind: "fork", cap: label, capBorn: now, lit: true });
+    conns.push({ kind: "fork", x1: p.x, y1: p.lastY, x2: lane.x, y2: y, born: now });
+    shocks.push({ x: lane.x, y: y, t0: now });
+  });
+
+  new IntersectionObserver(function (es) { visible = es[0].isIntersecting; }, { threshold: 0.02 }).observe(hero);
+  addEventListener("resize", function () { size(); });
+  size();
+  if (!reduced) schedule();
+})();
+</script>
+</body>
+</html>

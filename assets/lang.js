@@ -49,11 +49,31 @@
   if (choice()) return;             // the visitor already picked a language
   if (!(path in EN_PAGES)) return;  // localized or unknown pages stay put
 
+  // First visit to a homepage lands on the language-matched evolution intro
+  // (splash) instead; returning visitors and manually chosen pages skip it.
+  var HOME = { '/': true, '/index.html': true, '/zh-cn/': true, '/zh-cn/index.html': true };
+  var introSeen = true;
+  try { introSeen = !!localStorage.getItem('banyan.introSeen'); } catch (e) {}
+
   var langs = navigator.languages && navigator.languages.length
     ? navigator.languages : [navigator.language || 'en'];
   for (var i = 0; i < langs.length; i++) {
     var tag = String(langs[i]).toLowerCase();
-    if (/^zh(-|$)/.test(tag)) { redirect(true, EN_PAGES[path]); return; }
-    if (/^en(-|$)/.test(tag)) return;   // first supported preference wins
+    if (/^zh(-|$)/.test(tag)) {
+      if (!introSeen && HOME[path]) {
+        try { localStorage.setItem('banyan.introSeen', '1'); } catch (e) {}
+        location.replace('/zh-cn/intro.html' + location.hash);
+        return;
+      }
+      redirect(true, EN_PAGES[path]); return;
+    }
+    if (/^en(-|$)/.test(tag)) {
+      if (!introSeen && HOME[path]) {
+        try { localStorage.setItem('banyan.introSeen', '1'); } catch (e) {}
+        location.replace('/intro.html' + location.hash);
+        return;
+      }
+      return;   // first supported preference wins
+    }
   }
 })();
