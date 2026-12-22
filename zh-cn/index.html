@@ -102,23 +102,23 @@
     <div class="section-head">
       <span class="kicker">为什么是 banyan</span>
       <h2>仓库一大，git 有三件事变得难办</h2>
-      <p class="lede">三个决定分别应对它们。</p>
+      <p class="lede">这三件事，banyan 用三个设计决定一一接住。</p>
     </div>
     <div class="steps">
-      <div class="card"><h3>大仓库克隆代价高</h3>
-        <p>Android 级的 monorepo 有几十 GB、几百万个对象；shallow、sparse、partial clone 只是缓解，底下"可达即要克隆"的规则没有变。</p></div>
-      <div class="card"><h3>权限只到仓库这一层</h3>
-        <p>monorepo 需要按目录控制访问：团队边界、合规隔离、外包可见性。git 没有这个概念，把目录拆成多个仓库又丢掉了 monorepo 的意义。</p></div>
-      <div class="card"><h3>写的人在同一个 ref 上排队</h3>
-        <p>AI Agent 几分钟就推一次，git 集中式的 ref 只能靠 push 锁、全量协商和 force push 级联来应付。</p></div>
+      <div class="card"><h3>克隆越来越贵</h3>
+        <p>Android 那种规模的 monorepo，几十 GB、几百万个对象。浅克隆、稀疏检出能省一点，但规矩没变：够得着的，就得整个拉下来。</p></div>
+      <div class="card"><h3>权限管不到目录</h3>
+        <p>团队边界、合规隔离、外包可见性——这些都要按目录授权。git 没有这个概念；拆成小仓，monorepo 也就白搭了。</p></div>
+      <div class="card"><h3>所有人挤同一条引用</h3>
+        <p>AI Agent 几分钟推一次代码。git 的中心化 ref 应付不来：推送锁、全量协商、force push 连锁反应，一个接一个。</p></div>
     </div>
     <div class="grid pillars" style="margin-top:34px">
-      <div class="card"><h3>每个目录有自己的时间线</h3>
-        <p>提交归属于一个目录，于是任意子目录都是一个完整的仓库，权限边界就是时间线边界。</p></div>
-      <div class="card"><h3>一次 push 只写一条时间线</h3>
-        <p>不同目录的写入者互不阻塞；根仓库读时织入，历史线性拼出，写的时候从不合并。</p></div>
-      <div class="card"><h3>pack 分片不可变，元数据集中</h3>
-        <p>分片按内容寻址，在多个存储节点上留有副本；refs 服务是唯一的串行点。字节数据不需要共识协议，存储靠加节点扩展。</p></div>
+      <div class="card"><h3>每个目录，一条自己的时间线</h3>
+        <p>提交归属于目录，所以任何子目录都是一个完整的仓库。权限边界，就是时间线边界。</p></div>
+      <div class="card"><h3>一次推送，只写一条时间线</h3>
+        <p>不同目录的 Agent 各写各的，谁也不堵谁。根仓库的历史在读取时织出来——写的路上一合并都不碰。</p></div>
+      <div class="card"><h3>分片不可变，只有元数据要集中</h3>
+        <p>pack 分片按内容寻址、在多个存储节点留副本；refs 服务是唯一要排队的地方。字节本身不需要共识协议——要扩容，加节点就行。</p></div>
     </div>
   </div>
 </section>
