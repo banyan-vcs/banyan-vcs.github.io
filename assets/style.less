@@ -219,6 +219,86 @@ nav.main a:hover { color: var(--ink); background: var(--accent-soft); text-decor
 .hero figure { margin: 0; text-align: center; }
 .hero figcaption { font-size: 12.5px; color: var(--ink-soft); margin-top: 8px; }
 
+/* ---------- hero: the intro's night sky carries over ----------
+   The splash is constant-dark, so the home hero keeps that language as a
+   self-contained band: baked night tokens (the band reads identically in
+   day and night themes), a quiet nebula and star field, and the intro's
+   entrance cascade on the copy. Sections below stay themed as usual. */
+
+.hero.sky {
+  position: relative;
+  overflow: hidden;
+  background: #05060a;
+  /* resolve the pinned ink at the band: children without an explicit color
+     (h1, plain p) inherit the resolved value, not the body-computed one */
+  color: var(--ink);
+  /* the band is constant-dark — pin the tokens it uses to night values */
+  --ink: #f5f0e2;
+  --ink-soft: #a8a49a;
+  --root: #a8a29e;
+  --line: rgba(245, 240, 226, 0.24);
+  --card: rgba(245, 240, 226, 0.05);
+  --accent: #fcd854;
+  --accent-ink: #fde17b;
+  --on-accent: #14140f;
+  --mark: #fcd854;
+  --ctl: #fcd854;
+  --fig-accent: #fcd854;
+}
+.hero.sky::before {
+  /* nebula blobs — the splash palette, dimmed */
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(560px 360px at 76% 16%, rgba(30, 38, 96, 0.30), transparent 70%),
+    radial-gradient(480px 320px at 10% 86%, rgba(70, 42, 18, 0.20), transparent 70%),
+    radial-gradient(420px 340px at 42% 52%, rgba(46, 26, 80, 0.16), transparent 70%);
+}
+.hero.sky::after {
+  /* star field: a few hand-placed brighter ones over a faint tiled layer */
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(circle at 82% 14%, rgba(245, 240, 226, 0.95) 1.2px, transparent 2px),
+    radial-gradient(circle at 12% 24%, rgba(245, 240, 226, 0.70) 1px, transparent 1.7px),
+    radial-gradient(circle at 64% 76%, rgba(245, 240, 226, 0.60) 1px, transparent 1.7px),
+    radial-gradient(circle at 90% 58%, rgba(252, 216, 84, 0.65) 1.2px, transparent 2px),
+    radial-gradient(circle at 30% 64%, rgba(245, 240, 226, 0.50) 1px, transparent 1.7px),
+    radial-gradient(circle at 26px 34px, rgba(245, 240, 226, 0.38) 1px, transparent 1.7px),
+    radial-gradient(circle at 148px 112px, rgba(245, 240, 226, 0.20) 1px, transparent 1.7px),
+    radial-gradient(circle at 96px 166px, rgba(252, 216, 84, 0.30) 1px, transparent 1.7px);
+  background-size: auto, auto, auto, auto, auto, 236px 196px, 236px 196px, 236px 196px;
+  background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, repeat, repeat, repeat;
+}
+.hero.sky .wrap { position: relative; z-index: 1; }
+
+/* the intro's entrance cascade, at home-page pace */
+.hero.sky .kicker,
+.hero.sky h1,
+.hero.sky .tagline,
+.hero.sky p.lede,
+.hero.sky .cta,
+.hero.sky figure {
+  opacity: 0;
+  transform: translateY(14px);
+  animation: skyrise 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+.hero.sky .kicker { animation-delay: 0.08s; }
+.hero.sky h1 { animation-delay: 0.2s; }
+.hero.sky .tagline { animation-delay: 0.34s; }
+.hero.sky figure { animation-delay: 0.48s; }
+.hero.sky p.lede { animation-delay: 0.46s; }
+.hero.sky .cta { animation-delay: 0.6s; }
+@keyframes skyrise { to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .hero.sky .kicker, .hero.sky h1, .hero.sky .tagline, .hero.sky p.lede,
+  .hero.sky .cta, .hero.sky figure { animation: none; opacity: 1; transform: none; }
+}
+
 /* ---------- buttons ---------- */
 
 .btn {
