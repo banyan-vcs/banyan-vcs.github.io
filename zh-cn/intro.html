@@ -343,7 +343,7 @@ document.addEventListener("click", function (ev) {
   var STEP = 74, ROW0 = 140;
   var lanes = [], laneByLabel = {}, conns = [];
   var beats = [], beatIdx = 0, startedAt = null, rowIdx = 0;
-  var camY = 0, prevCamY = 0, camVel = 0, fade = 1, holdUntil = null;
+  var camY = 0, prevCamY = 0, camSmooth = 0, fade = 1, holdUntil = null;
   var slotUse = [];
   var spareLabels = ["tools/", "vendor/", "tests/", "libcore/", "apps/tv"];
   var SLOTS = 11, NET_BAND_L = 0.40, NET_BAND_R = 0.94;
@@ -494,7 +494,7 @@ document.addEventListener("click", function (ev) {
     rowIdx = 0; slotUse = []; beatIdx = 0;
     beats = buildScript();
     acts = [];
-    startedAt = now; fade = 1; holdUntil = null; camY = 0; prevCamY = 0;
+    startedAt = now; fade = 1; holdUntil = null; camY = 0; prevCamY = 0; camSmooth = 0;
     shocks = []; pulses = []; nextPulseAt = now + 1500;
     spareLabels = ["tools/", "vendor/", "tests/", "libcore/", "apps/tv"];
     fxc.clearRect(0, 0, W, H);
@@ -590,14 +590,13 @@ document.addEventListener("click", function (ev) {
     var frontier = ROW0 + rowIdx * STEP;
     var camTarget = Math.max(0, frontier - H * 0.64);
     prevCamY = camY;
-    // 弹簧相机：加速—滑行—减速，代替恒速趋近
+    // 丝滑相机：目标先缓动、相机临界阻尼跟随——指数逼近永不过冲
     if (reduced) { camY = camTarget; }
     else {
-      camVel = (camVel + (camTarget - camY) * 0.045) * 0.8;
-      if (camVel > 42) camVel = 42; if (camVel < -42) camVel = -42;
-      camY += camVel;
+      camSmooth += (camTarget - camSmooth) * 0.055;
+      camY += (camSmooth - camY) * 0.085;
     }
-    var vel = Math.abs(camVel);
+    var vel = Math.abs(camY - prevCamY);
     if (beatIdx >= beats.length) {
       if (holdUntil === null) holdUntil = now + 5200;
       if (now > holdUntil) { fade -= 0.022; if (fade <= 0) { resetWorld(now); } }
