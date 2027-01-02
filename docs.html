@@ -15,7 +15,7 @@
         } catch (e) {}
       })();
     </script>
-<meta name="description" content="The banyan documentation set: twenty-eight documents in the main repository, grouped by what you want to do — understand the design, collaborate and protect, deploy and operate, integrate and use, contribute.">
+<meta name="description" content="The banyan documentation set: twenty-nine documents in the main repository, grouped by what you want to do — understand the design, collaborate and protect, deploy and operate, integrate and use, contribute.">
 <link rel="icon" href="assets/avatar.png" type="image/png">
 <link rel="stylesheet" href="assets/style.css?v=2">
 <script src="assets/lang.js?v=7"></script>
@@ -41,7 +41,7 @@
   <div class="wrap">
     <div class="section-head">
       <span class="kicker">Documentation</span>
-      <h2>Twenty-eight documents, one repository</h2>
+      <h2>Twenty-nine documents, one repository</h2>
       <p class="lede">The design record lives with the code — every document
       below is a file in the main repository, grouped by what you want to do,
       in the same five groups as the repository's own index. They are written
@@ -72,6 +72,9 @@
       <div class="row"><div class="no">storage</div>
         <div><a class="title" href="https://github.com/banyan-vcs/banyan/blob/main/docs/storage/indexing-packing.md">Indexing &amp; packing</a>
         <p>Generation numbers, idx v2 with 64-bit offsets, geometric repack.</p></div></div>
+      <div class="row"><div class="no">storage</div>
+        <div><a class="title" href="https://github.com/banyan-vcs/banyan/blob/main/docs/storage/distribution.md">Distribution</a>
+        <p>How packs spread across the cluster as storage blocks and who holds a replica; access trade-offs for large repositories; how a push enters the cluster.</p></div></div>
       <div class="row"><div class="no">gateway</div>
         <div><a class="title" href="https://github.com/banyan-vcs/banyan/blob/main/docs/gateway/git-compat.md">Git compatibility</a>
         <p>The protocol boundary: smart HTTP and SSH, negotiation semantics, accepted deviations — each verified against real git.</p></div></div>
@@ -87,7 +90,7 @@
         <p>Who may push, delete or rewrite a branch, and how many approvals a merge needs; rules reach down the directory tree.</p></div></div>
       <div class="row"><div class="no">design</div>
         <div><a class="title" href="https://github.com/banyan-vcs/banyan/blob/main/docs/design/subtree-parity.md">Subtree parity</a>
-        <p>A design, not yet built: giving subtrees the branches and merge requests the main repository has.</p></div></div>
+        <p>Subtrees get the branches and merge requests the main repository has: the design and its six parts, built.</p></div></div>
       <h3>Deploy and operate</h3>
       <div class="row"><div class="no">operations</div>
         <div><a class="title" href="https://github.com/banyan-vcs/banyan/blob/main/docs/operations/docker-demo.md">Docker demos</a>

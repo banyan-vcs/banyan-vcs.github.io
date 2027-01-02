@@ -15,7 +15,7 @@
         } catch (e) {}
       })();
     </script>
-<meta name="description" content="banyan 文档集：主仓库中的二十八份文档，按你想做什么分组——理解设计、协作与保护、部署与运维、接入与使用、参与开发。">
+<meta name="description" content="banyan 文档集：主仓库中的二十九份文档，按你想做什么分组——理解设计、协作与保护、部署与运维、接入与使用、参与开发。">
 <link rel="icon" href="../assets/avatar.png" type="image/png">
 <link rel="stylesheet" href="../assets/style.css?v=2">
 <script src="../assets/lang.js?v=7"></script>
@@ -41,7 +41,7 @@
   <div class="wrap">
     <div class="section-head">
       <span class="kicker">文档</span>
-      <h2>二十八份文档，同一个仓库</h2>
+      <h2>二十九份文档，同一个仓库</h2>
       <p class="lede">设计记录与代码同仓——下列每份文档都是主仓里的文件，按"你想做什么"分组，与仓库自己的索引是同一套五个分组。
       <a href="https://github.com/banyan-vcs/banyan/blob/main/README.zh-CN.md">中文 README</a>
       与英文版保持同步。</p>
@@ -69,6 +69,9 @@
       <div class="row"><div class="no">storage</div>
         <div><a class="title" href="https://github.com/banyan-vcs/banyan/blob/main/docs/storage/indexing-packing.md">索引与打包</a>
         <p>代数索引、idx v2 64 位偏移、几何 repack。</p></div></div>
+      <div class="row"><div class="no">storage</div>
+        <div><a class="title" href="https://github.com/banyan-vcs/banyan/blob/main/docs/storage/distribution.md">分布</a>
+        <p>pack 作为存储块怎样分布到集群、副本属于谁；大仓各访问形态的取舍；一次推送怎样进入集群。</p></div></div>
       <div class="row"><div class="no">gateway</div>
         <div><a class="title" href="https://github.com/banyan-vcs/banyan/blob/main/docs/gateway/git-compat.md">git 兼容</a>
         <p>协议边界：smart HTTP 与 SSH、协商语义、已接受的偏离——逐项对照真 git 验证。</p></div></div>
@@ -84,7 +87,7 @@
         <p>一个分支谁能推、谁能删、谁能改写，合入要几个审批；规则沿目录树向下生效。</p></div></div>
       <div class="row"><div class="no">design</div>
         <div><a class="title" href="https://github.com/banyan-vcs/banyan/blob/main/docs/design/subtree-parity.md">子仓对齐</a>
-        <p>设计稿，尚未实现：让子仓拥有与主仓对齐的分支与合并请求。</p></div></div>
+        <p>让子仓拥有与主仓对齐的分支与合并请求：六片的设计与取舍，已落地。</p></div></div>
       <h3>部署与运维</h3>
       <div class="row"><div class="no">operations</div>
         <div><a class="title" href="https://github.com/banyan-vcs/banyan/blob/main/docs/operations/docker-demo.md">Docker 演示</a>
